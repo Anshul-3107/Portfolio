@@ -109,10 +109,26 @@
       let soundEnabled = true;
       let ambientAudio = null;
       let currentTrackIndex = 0;
+      // Each excerpt includes its own fade-in and fade-out.
+      // Extra recordings are available only in the local preview.
+      const localPreview = ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname);
       const ambientTracks = [
-        'assets/audio/kaer_morhen.mp3',
-        'assets/audio/ard_skellig.mp3'
-      ];
+        'kaer_morhen', 'ard_skellig',
+        ...(localPreview ? ['vagabond', 'tree', 'banks', 'slopes'] : [])
+      ].map(name => 'assets/audio/' + name + '_short.mp3');
+      let betweenTracks = false;
+      let consecutiveErrors = 0;
+
+      function advanceTrack() {
+        if (betweenTracks) return;
+        betweenTracks = true;
+        setTimeout(() => {
+          currentTrackIndex = (currentTrackIndex + 1) % ambientTracks.length;
+          ambientAudio.src = ambientTracks[currentTrackIndex];
+          betweenTracks = false;
+          syncMusic();
+        }, 800);
+      }
 
       function getAudioContext() {
         if (!audioCtx) {
@@ -127,78 +143,50 @@
         return audioCtx;
       }
 
-      function fadeVolume(audio, targetVolume, durationMs) {
-        if (!audio) return;
-        const initialVolume = audio.volume;
-        const stepTime = 50;
-        const steps = Math.max(1, durationMs / stepTime);
-        const volumeStep = (targetVolume - initialVolume) / steps;
-        let currentStep = 0;
+      // Only the active portfolio window owns playback. Keep the user's
+      // preference separate from temporary pauses when switching tabs.
+      let ambientRequested = false;
 
-        const interval = setInterval(() => {
-          currentStep++;
-          let newVol = audio.volume + volumeStep;
-          if ((volumeStep > 0 && newVol >= targetVolume) || (volumeStep < 0 && newVol <= targetVolume) || currentStep >= steps) {
-            audio.volume = Math.max(0, Math.min(1, targetVolume));
-            clearInterval(interval);
-          } else {
-            audio.volume = Math.max(0, Math.min(1, newVol));
-          }
-        }, stepTime);
+      function syncMusic() {
+        if (!ambientRequested || !soundEnabled || document.hidden || !document.hasFocus()) {
+          if (ambientAudio) ambientAudio.pause();
+          return;
+        }
+        if (betweenTracks) return;
+        if (!ambientAudio) {
+          ambientAudio = new Audio(ambientTracks[currentTrackIndex]);
+          ambientAudio.volume = 0.04;
+          ambientAudio.addEventListener('ended', advanceTrack);
+          ambientAudio.addEventListener('playing', () => consecutiveErrors = 0);
+          ambientAudio.addEventListener('error', () => {
+            if (++consecutiveErrors < ambientTracks.length) advanceTrack();
+          });
+        }
+        if (ambientAudio.paused) {
+          // A rapid pause can abort an outstanding play request.
+          ambientAudio.play().catch(() => {});
+        }
       }
 
       window.startWitcherAmbientMusic = function() {
-        if (!soundEnabled) return;
-        if (!ambientAudio) {
-          ambientAudio = new Audio(ambientTracks[currentTrackIndex]);
-          ambientAudio.loop = false;
-          ambientAudio.volume = 0.0;
-
-          ambientAudio.addEventListener('ended', function() {
-            currentTrackIndex = (currentTrackIndex + 1) % ambientTracks.length;
-            ambientAudio.src = ambientTracks[currentTrackIndex];
-            ambientAudio.volume = 0.0;
-            if (soundEnabled) {
-              ambientAudio.play().then(() => {
-                fadeVolume(ambientAudio, 0.045, 2500);
-              }).catch(() => {});
-            }
-          });
-        }
-
-        ambientAudio.play().then(() => {
-          fadeVolume(ambientAudio, 0.045, 2500);
-        }).catch(() => {});
+        ambientRequested = true;
+        syncMusic();
       };
-
+      window.resumeWitcherAmbientMusic = window.startWitcherAmbientMusic;
       window.pauseWitcherAmbientMusic = function() {
-        if (ambientAudio) {
-          fadeVolume(ambientAudio, 0.0, 700);
-          setTimeout(() => {
-            if (ambientAudio && !soundEnabled) ambientAudio.pause();
-          }, 750);
-        }
+        ambientRequested = false;
+        syncMusic();
       };
-
-      window.resumeWitcherAmbientMusic = function() {
-        if (!soundEnabled) return;
-        if (ambientAudio) {
-          ambientAudio.play().then(() => {
-            fadeVolume(ambientAudio, 0.045, 1500);
-          }).catch(() => {});
-        } else {
-          window.startWitcherAmbientMusic();
-        }
-      };
-
       window.setWitcherAudioEnabled = function(enabled) {
         soundEnabled = !!enabled;
-        if (soundEnabled) {
-          window.resumeWitcherAmbientMusic();
-        } else {
-          window.pauseWitcherAmbientMusic();
-        }
+        syncMusic();
       };
+
+      document.addEventListener('visibilitychange', syncMusic);
+      window.addEventListener('focus', syncMusic);
+      window.addEventListener('pageshow', syncMusic);
+      window.addEventListener('blur', () => ambientAudio?.pause());
+      window.addEventListener('pagehide', () => ambientAudio?.pause());
 
       window.isWitcherAudioEnabled = function() {
         return soundEnabled;
