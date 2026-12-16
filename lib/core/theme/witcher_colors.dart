@@ -52,12 +52,12 @@ class WitcherColors {
 
   // Antique Manuscript Inks
   static const Color inkPrimary = Color(0xFF1E1712);      // Deep rich charcoal-sepia
-  static const Color inkSecondary = Color(0xFF3C3026);    // Body text sepia
-  static const Color inkMuted = Color(0xFF6B5847);        // Captions & footnotes
+  static const Color inkSecondary = Color(0xFF291D15);    // Body text sepia
+  static const Color inkMuted = Color(0xFF443023);        // Captions & footnotes
   static const Color inkFaint = Color(0xFF9E8A74);        // Faint runes / guide lines
   static const Color inkCrimson = Color(0xFF7D1510);      // Drop caps & illuminated titles
   static const Color inkCrimsonBright = Color(0xFF9E1D16);
-  static const Color inkGold = Color(0xFF886315);         // Gilded headings & flourishes
+  static const Color inkGold = Color(0xFF603B0D);         // Gilded headings & flourishes
   static const Color inkGoldBright = Color(0xFFA67C22);
 
   // Tome Binding & Hardware

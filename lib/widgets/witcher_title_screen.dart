@@ -223,7 +223,7 @@ class _WitcherTitleScreenState extends State<WitcherTitleScreen>
                             color: WitcherColors.gold.withValues(alpha: 0.75),
                           ),
                           Text(
-                            "Atmospheric Soundscapes: Kaer Morhen & The Fields of Ard Skellig",
+                            "The Witcher 3 ? Quiet melodies ? 30 seconds each",
                             style: WitcherTypography.bodySmall.copyWith(
                               color: WitcherColors.textMuted.withValues(alpha: 0.8),
                               fontSize: 11.5,

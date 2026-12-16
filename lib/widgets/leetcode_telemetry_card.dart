@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
+
 import '../core/audio/witcher_audio.dart';
 import '../core/theme/witcher_colors.dart';
 import '../core/theme/witcher_typography.dart';
@@ -43,16 +44,16 @@ class _LeetCodeTelemetryCardState extends State<LeetCodeTelemetryCard> {
 
   String _formatNumber(int number) {
     return number.toString().replaceAllMapped(
-          RegExp(r'(\d{1,3})(?=(\d{3})+(?!\d))'),
-          (Match m) => '${m[1]},',
-        );
+      RegExp(r'(\d{1,3})(?=(\d{3})+(?!\d))'),
+      (Match m) => '${m[1]},',
+    );
   }
 
   @override
   Widget build(BuildContext context) {
     return Container(
       padding: const EdgeInsets.all(16),
-      decoration: WitcherBookTheme.manuscriptPlateDecoration(),
+      decoration: WitcherBookTheme.cardInsetDecoration(),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -98,130 +99,145 @@ class _LeetCodeTelemetryCardState extends State<LeetCodeTelemetryCard> {
   }
 
   Widget _buildHeader() {
-    return Row(
-      children: [
-        Container(
-          padding: const EdgeInsets.all(8),
+    final profile = MouseRegion(
+      cursor: SystemMouseCursors.click,
+      child: GestureDetector(
+        onTap: () {
+          WitcherAudio.click();
+          _launchUrl(_stats.profileUrl);
+        },
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
           decoration: BoxDecoration(
-            color: const Color(0xFFB4A17A),
-            border: Border.all(color: const Color(0xFF7A5812), width: 1.2),
-            borderRadius: BorderRadius.circular(3),
+            color: WitcherBookTheme.tagFill,
+            border: Border.all(color: const Color(0xFF603B0D), width: 1),
+            borderRadius: BorderRadius.circular(2),
           ),
-          child: const Icon(
-            Icons.psychology_rounded,
-            color: Color(0xFF6B1914),
-            size: 20,
-          ),
-        ),
-        const SizedBox(width: 12),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
             children: [
-              Row(
-                children: [
-                  Flexible(
-                    child: Text(
-                      "TRIAL OF ALGORITHMS",
-                      style: WitcherTypography.parchmentHeading.copyWith(
-                        fontSize: 15,
-                        letterSpacing: 1.8,
-                        color: const Color(0xFF6B1914),
-                        fontWeight: FontWeight.w800,
-                      ),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                  // Live sync rubrication badge (muted sage)
-                  Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
-                    decoration: BoxDecoration(
-                      color: const Color(0xFFC6D8C2),
-                      border: Border.all(color: const Color(0xFF205228), width: 1),
-                      borderRadius: BorderRadius.circular(2),
-                    ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Container(
-                          width: 5,
-                          height: 5,
-                          decoration: const BoxDecoration(
-                            color: Color(0xFF205228),
-                            shape: BoxShape.circle,
-                          ),
-                        ),
-                        const SizedBox(width: 4),
-                        Text(
-                          _isLoading
-                              ? "SYNCING..."
-                              : (_stats.isLive ? "LIVE SYNC" : "OFFLINE VAULT"),
-                          style: const TextStyle(
-                            fontFamily: 'Cinzel',
-                            color: Color(0xFF1B4722),
-                            fontSize: 9,
-                            fontWeight: FontWeight.w700,
-                            letterSpacing: 0.8,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 2),
-              Text(
-                "Combat telemetry and algorithmic problem solving from @${_stats.username}",
-                style: WitcherTypography.parchmentBody.copyWith(
-                  color: const Color(0xFF5E4D3C),
-                  fontSize: 11,
-                  fontStyle: FontStyle.italic,
+              const Text(
+                "View Profile",
+                style: TextStyle(
+                  fontFamily: 'Cinzel',
+                  color: WitcherColors.inkPrimary,
+                  fontSize: 11.5,
+                  fontWeight: FontWeight.w700,
                 ),
+              ),
+              const SizedBox(width: 4),
+              const Icon(
+                Icons.open_in_new_rounded,
+                size: 11,
+                color: Color(0xFF6B1914),
               ),
             ],
           ),
         ),
-        const SizedBox(width: 8),
-        MouseRegion(
-          cursor: SystemMouseCursors.click,
-          child: GestureDetector(
-            onTap: () {
-              WitcherAudio.click();
-              _launchUrl(_stats.profileUrl);
-            },
-            child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+      ),
+    );
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final compact = constraints.maxWidth < 470;
+        final heading = Row(
+          children: [
+            Container(
+              padding: const EdgeInsets.all(8),
               decoration: BoxDecoration(
-                color: const Color(0xFFB4A17A),
-                border: Border.all(color: const Color(0xFF7A5812), width: 1),
-                borderRadius: BorderRadius.circular(2),
+                color: WitcherBookTheme.tagFill,
+                border: Border.all(color: const Color(0xFF603B0D), width: 1.2),
+                borderRadius: BorderRadius.circular(3),
               ),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
+              child: const Icon(
+                Icons.psychology_rounded,
+                color: Color(0xFF6B1914),
+                size: 20,
+              ),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text(
-                    "View Profile",
-                    style: TextStyle(
-                      fontFamily: 'Cinzel',
-                      color: WitcherColors.inkPrimary,
-                      fontSize: 10.5,
-                      fontWeight: FontWeight.w700,
-                    ),
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 4,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    children: [
+                      Text(
+                        "TRIAL OF ALGORITHMS",
+                        style: WitcherTypography.parchmentHeading.copyWith(
+                          fontSize: 15,
+                          letterSpacing: 1,
+                          color: const Color(0xFF6B1914),
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
+                      // Live sync rubrication badge (muted sage)
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 7,
+                          vertical: 2,
+                        ),
+                        decoration: BoxDecoration(
+                          color: const Color(0xFFC6D8C2),
+                          border: Border.all(
+                            color: const Color(0xFF205228),
+                            width: 1,
+                          ),
+                          borderRadius: BorderRadius.circular(2),
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Container(
+                              width: 5,
+                              height: 5,
+                              decoration: const BoxDecoration(
+                                color: Color(0xFF205228),
+                                shape: BoxShape.circle,
+                              ),
+                            ),
+                            const SizedBox(width: 4),
+                            Text(
+                              _isLoading
+                                  ? "SYNCING..."
+                                  : (_stats.isLive
+                                        ? "LIVE SYNC"
+                                        : "OFFLINE VAULT"),
+                              style: const TextStyle(
+                                fontFamily: 'Cinzel',
+                                color: Color(0xFF1B4722),
+                                fontSize: 9,
+                                fontWeight: FontWeight.w700,
+                                letterSpacing: 0.8,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
                   ),
-                  const SizedBox(width: 4),
-                  const Icon(
-                    Icons.open_in_new_rounded,
-                    size: 11,
-                    color: Color(0xFF6B1914),
+                  const SizedBox(height: 2),
+                  Text(
+                    "Combat telemetry and algorithmic problem solving from @${_stats.username}",
+                    style: WitcherTypography.parchmentBody.copyWith(
+                      color: const Color(0xFF412D1B),
+                      fontSize: 11,
+                    ),
                   ),
                 ],
               ),
             ),
-          ),
-        ),
-      ],
+            if (!compact) ...[const SizedBox(width: 8), profile],
+          ],
+        );
+        if (!compact) return heading;
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [heading, const SizedBox(height: 8), profile],
+        );
+      },
     );
   }
 
@@ -229,7 +245,7 @@ class _LeetCodeTelemetryCardState extends State<LeetCodeTelemetryCard> {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
       decoration: BoxDecoration(
-        color: const Color(0xFFB4A17A),
+        color: WitcherBookTheme.tagFill,
         border: Border.all(color: const Color(0xFFA89168), width: 1),
         borderRadius: BorderRadius.circular(3),
       ),
@@ -253,20 +269,24 @@ class _LeetCodeTelemetryCardState extends State<LeetCodeTelemetryCard> {
                 ),
               ),
               const SizedBox(width: 8),
-              Text(
-                "Anshul Arohi",
-                style: WitcherTypography.parchmentHeading.copyWith(
-                  color: WitcherColors.inkPrimary,
-                  fontSize: 12.5,
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-              const SizedBox(width: 4),
-              Text(
-                "@${_stats.username}",
-                style: WitcherTypography.parchmentFolio.copyWith(
-                  color: const Color(0xFF5E4D3C),
-                  fontSize: 10,
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      "Anshul Arohi",
+                      style: WitcherTypography.parchmentHeading.copyWith(
+                        fontSize: 13,
+                        letterSpacing: .8,
+                      ),
+                    ),
+                    Text(
+                      "@${_stats.username}",
+                      style: WitcherTypography.parchmentBody.copyWith(
+                        fontSize: 12,
+                      ),
+                    ),
+                  ],
                 ),
               ),
             ],
@@ -294,7 +314,7 @@ class _LeetCodeTelemetryCardState extends State<LeetCodeTelemetryCard> {
                     Text(
                       "SOLVED",
                       style: WitcherTypography.parchmentFolio.copyWith(
-                        color: const Color(0xFF7A5812),
+                        color: const Color(0xFF603B0D),
                         fontSize: 10,
                         fontWeight: FontWeight.w800,
                         letterSpacing: 1.2,
@@ -303,8 +323,8 @@ class _LeetCodeTelemetryCardState extends State<LeetCodeTelemetryCard> {
                     Text(
                       "out of ${_formatNumber(_stats.totalQuestions)} on LeetCode",
                       style: WitcherTypography.parchmentBody.copyWith(
-                        color: const Color(0xFF5E4D3C),
-                        fontSize: 10.5,
+                        color: const Color(0xFF412D1B),
+                        fontSize: 11.5,
                       ),
                     ),
                   ],
@@ -331,7 +351,7 @@ class _LeetCodeTelemetryCardState extends State<LeetCodeTelemetryCard> {
           label: "Medium",
           solved: _stats.mediumSolved,
           total: _stats.totalMedium,
-          color: const Color(0xFF915408), // Muted antique amber
+          color: const Color(0xFF773F03), // Muted antique amber
         ),
         const SizedBox(height: 10),
         _buildDifficultyBar(
@@ -356,51 +376,56 @@ class _LeetCodeTelemetryCardState extends State<LeetCodeTelemetryCard> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            Row(
-              children: [
-                Container(
-                  width: 7,
-                  height: 7,
-                  decoration: BoxDecoration(
-                    color: color,
-                    shape: BoxShape.circle,
+        SizedBox(
+          width: double.infinity,
+          child: Wrap(
+            alignment: WrapAlignment.spaceBetween,
+            children: [
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Container(
+                    width: 7,
+                    height: 7,
+                    decoration: BoxDecoration(
+                      color: color,
+                      shape: BoxShape.circle,
+                    ),
                   ),
-                ),
-                const SizedBox(width: 6),
-                Text(
-                  label,
-                  style: WitcherTypography.parchmentFolio.copyWith(
-                    color: color,
-                    fontSize: 10.5,
-                    fontWeight: FontWeight.w800,
+                  const SizedBox(width: 6),
+                  Text(
+                    label,
+                    style: WitcherTypography.parchmentFolio.copyWith(
+                      color: color,
+                      fontSize: 11.5,
+                      fontWeight: FontWeight.w800,
+                    ),
                   ),
-                ),
-              ],
-            ),
-            Row(
-              children: [
-                Text(
-                  "$solved",
-                  style: TextStyle(
-                    fontFamily: 'Cinzel',
-                    color: color,
-                    fontSize: 12.5,
-                    fontWeight: FontWeight.w800,
+                ],
+              ),
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    "$solved",
+                    style: TextStyle(
+                      fontFamily: 'Cinzel',
+                      color: color,
+                      fontSize: 12.5,
+                      fontWeight: FontWeight.w800,
+                    ),
                   ),
-                ),
-                Text(
-                  " / ${_formatNumber(total)} ($percentage%)",
-                  style: WitcherTypography.parchmentBody.copyWith(
-                    color: const Color(0xFF5E4D3C),
-                    fontSize: 10.5,
+                  Text(
+                    " / ${_formatNumber(total)} ($percentage%)",
+                    style: WitcherTypography.parchmentBody.copyWith(
+                      color: const Color(0xFF412D1B),
+                      fontSize: 11.5,
+                    ),
                   ),
-                ),
-              ],
-            ),
-          ],
+                ],
+              ),
+            ],
+          ),
         ),
         const SizedBox(height: 4),
         Container(
@@ -493,7 +518,7 @@ class _LeetCodeTelemetryCardState extends State<LeetCodeTelemetryCard> {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
       decoration: BoxDecoration(
-        color: const Color(0xFFB4A17A),
+        color: WitcherBookTheme.tagFill,
         border: Border.all(color: const Color(0xFFA89168), width: 1),
         borderRadius: BorderRadius.circular(2),
       ),
@@ -502,18 +527,16 @@ class _LeetCodeTelemetryCardState extends State<LeetCodeTelemetryCard> {
         children: [
           Row(
             children: [
-              Icon(icon, size: 12, color: const Color(0xFF7A5812)),
+              Icon(icon, size: 12, color: const Color(0xFF603B0D)),
               const SizedBox(width: 4),
               Expanded(
                 child: Text(
                   label,
                   style: WitcherTypography.parchmentFolio.copyWith(
-                    fontSize: 8.5,
-                    color: const Color(0xFF5E4D3C),
+                    fontSize: 10,
+                    color: const Color(0xFF412D1B),
                     letterSpacing: 0.8,
                   ),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
                 ),
               ),
             ],
@@ -532,8 +555,8 @@ class _LeetCodeTelemetryCardState extends State<LeetCodeTelemetryCard> {
           Text(
             subtext,
             style: WitcherTypography.parchmentBody.copyWith(
-              fontSize: 9.5,
-              color: const Color(0xFF5E4D3C),
+              fontSize: 11,
+              color: const Color(0xFF412D1B),
             ),
           ),
         ],

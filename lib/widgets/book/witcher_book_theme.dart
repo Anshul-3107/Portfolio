@@ -1,112 +1,65 @@
 import 'package:flutter/material.dart';
+
 import '../../core/theme/witcher_typography.dart';
 
 class WitcherBookTheme {
-  // Dull, Dusty Antique Vellum Page Leaf Gradient with Cylindrical Page Curvature
-  // Matte finish, desaturated tones, and aged library dust
   static BoxDecoration parchmentDecoration({
     bool isLeftPage = false,
     bool isRightPage = false,
   }) {
-    if (isLeftPage) {
-      return const BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.centerLeft,
-          end: Alignment.centerRight,
-          colors: [
-            Color(0xFFAFA076), // Heavily aged, oxidized, dry left outer edge
-            Color(0xFFBBAA81), // Natural outer margin handling roll
-            Color(0xFFC8B78F), // Matte vellum belly (dull, desaturated, aged)
-            Color(0xFFBEAC84), // Weathered page slope
-            Color(0xFFB09E77), // Curvature down toward center spine
-            Color(0xFF9C8963), // Deep gutter shadow lead-in & cleft grime
-          ],
-          stops: [0.0, 0.06, 0.38, 0.76, 0.94, 1.0],
-        ),
-      );
-    } else if (isRightPage) {
-      return const BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.centerLeft,
-          end: Alignment.centerRight,
-          colors: [
-            Color(0xFF9C8963), // Deep gutter shadow emergence & cleft grime
-            Color(0xFFB09E77), // Curvature rise from spine
-            Color(0xFFBEAC84), // Weathered page slope
-            Color(0xFFC8B78F), // Matte vellum belly (dull, desaturated, aged)
-            Color(0xFFBBAA81), // Natural outer margin handling roll
-            Color(0xFFAFA076), // Heavily aged, oxidized, dry right outer edge
-          ],
-          stops: [0.0, 0.06, 0.24, 0.62, 0.94, 1.0],
-        ),
-      );
-    }
-
-    // Default / Mobile single-page dull vellum
-    return const BoxDecoration(
-      gradient: LinearGradient(
-        begin: Alignment.topCenter,
-        end: Alignment.bottomCenter,
-        colors: [
-          Color(0xFFB5A47C),
-          Color(0xFFC8B78F),
-          Color(0xFFBEAC84),
-          Color(0xFFAFA076),
-        ],
-        stops: [0.0, 0.12, 0.88, 1.0],
+    // Keep the worn margins visible even on narrow or extra-wide pages.
+    final leaf = isLeftPage ? 'left' : (isRightPage ? 'right' : 'single');
+    return BoxDecoration(
+      color: const Color(0xFFDBC396),
+      image: DecorationImage(
+        image: AssetImage('assets/book/$leaf.webp'),
+        fit: BoxFit.fill,
+        opacity: 0.82,
       ),
     );
   }
 
-  // Dull, Matte Antique Manuscript Card Inset Plate
+  static const fieldFill = Color(0xD9F7E6C3);
+  static const tagFill = Color(0xBBDAC092);
+
+  // A translucent wash preserves the grain beneath the writing.
   static BoxDecoration cardInsetDecoration({
     bool isInteractive = false,
     bool isHovered = false,
     bool isSelected = false,
   }) {
-    final borderColor = isSelected
-        ? const Color(0xFF6B1914) // Faded iron-gall crimson
-        : (isHovered ? const Color(0xFF755B20) : const Color(0xFF94805A));
-
+    final active = isSelected || isHovered;
     return BoxDecoration(
-      color: isSelected
-          ? const Color(0xFFAFA078)
-          : (isHovered ? const Color(0xFFC4B38D) : const Color(0xFFBBA982)),
+      gradient: LinearGradient(
+        begin: Alignment.topLeft,
+        end: Alignment.bottomRight,
+        colors: active
+            ? const [Color(0xE6FFEDC6), Color(0xC9E6C58C)]
+            : const [Color(0xBEF9E8C4), Color(0xA6E6CA97)],
+      ),
       borderRadius: BorderRadius.circular(3),
       border: Border.all(
-        color: borderColor,
-        width: isSelected || isHovered ? 1.4 : 1.0,
+        color: isSelected
+            ? const Color(0xFF6B1914)
+            : (isHovered ? const Color(0xFF755B20) : const Color(0x996E4E27)),
+        width: active ? 1.4 : 1,
       ),
       boxShadow: [
         BoxShadow(
-          color: const Color(0x2825180A),
-          blurRadius: isHovered ? 5 : 2.5,
+          color: const Color(0x1D45250C),
+          blurRadius: isHovered ? 5 : 3,
           offset: Offset(0, isHovered ? 2 : 1),
         ),
       ],
     );
   }
 
-  // Deeply Engraved Manuscript Plate (for Complex Telemetry & Vitals)
-  static BoxDecoration manuscriptPlateDecoration({
-    bool isHovered = false,
-  }) {
-    return BoxDecoration(
-      color: const Color(0xFFB8A67F),
-      borderRadius: BorderRadius.circular(4),
-      border: Border.all(
-        color: isHovered ? const Color(0xFF755B20) : const Color(0xFF8C7752),
-        width: 1.2,
-      ),
-      boxShadow: const [
-        BoxShadow(
-          color: Color(0x2E25180A),
-          blurRadius: 4,
-          offset: Offset(0, 1.5),
-        ),
-      ],
-    );
-  }
+  static Widget passage(Widget child) => Container(
+    width: double.infinity,
+    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
+    decoration: cardInsetDecoration(),
+    child: child,
+  );
 
   // Manuscript Divider Line with Calligraphic Diamond
   static Widget buildOrnamentalDivider({
@@ -136,10 +89,7 @@ class WitcherBookTheme {
             padding: const EdgeInsets.symmetric(horizontal: 10),
             child: Text(
               symbol,
-              style: TextStyle(
-                color: activeColor,
-                fontSize: 10,
-              ),
+              style: TextStyle(color: activeColor, fontSize: 10),
             ),
           ),
           Expanded(
@@ -188,11 +138,14 @@ class WitcherBookTheme {
             ),
           ),
         ),
-        Text(
-          restOfWord,
-          style: WitcherTypography.parchmentHeading.copyWith(
-            color: const Color(0xFF6B1914),
-            fontSize: 18,
+        Flexible(
+          child: Text(
+            restOfWord,
+            style: WitcherTypography.parchmentBody.copyWith(
+              height: 1.3,
+              color: const Color(0xFF6B1914),
+              fontSize: 20,
+            ),
           ),
         ),
       ],

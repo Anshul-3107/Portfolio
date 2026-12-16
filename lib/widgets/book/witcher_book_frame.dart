@@ -232,7 +232,7 @@ class WitcherBookFrame extends StatelessWidget {
                 _ParchmentUtilityButton(
                   icon: isAudioEnabled ? Icons.volume_up_rounded : Icons.volume_off_rounded,
                   label: isAudioEnabled ? "SOUND" : "MUTED",
-                  tooltip: "Kaer Morhen & Ard Skellig Ambient Soundtrack",
+                  tooltip: "Toggle music ? 30-second excerpts",
                   isActive: isAudioEnabled,
                   onTap: onToggleAudio,
                 ),
@@ -616,54 +616,39 @@ class _ExactCenterCreasePainter extends CustomPainter {
       ..strokeWidth = 1.2;
     canvas.drawLine(Offset(centerX, 0), Offset(centerX, size.height), cleftLinePaint);
 
-    // 3. Five Hand-Stitched Binding Cords (Holding the two book leaves together, as in Witcher 3)
-    final cordPositions = [0.12, 0.28, 0.50, 0.72, 0.88];
-
-    final holePaint = Paint()
-      ..color = const Color(0xEE0F0602)
-      ..style = PaintingStyle.fill;
-
-    final shadowPaint = Paint()
-      ..color = const Color(0x70000000)
-      ..strokeWidth = 2.4;
-
-    final cordPaint = Paint()
-      ..color = const Color(0xFF3D2713) // Weathered dark hemp cord
-      ..strokeWidth = 2.0
-      ..strokeCap = StrokeCap.round;
-
-    final cordHighlightPaint = Paint()
-      ..color = const Color(0xFF5C3F22)
-      ..strokeWidth = 1.0
-      ..strokeCap = StrokeCap.round;
-
-    for (final pos in cordPositions) {
+    // Bronze loops with recessed sockets and a narrow polished edge.
+    const bronze = LinearGradient(
+      begin: Alignment.topCenter,
+      end: Alignment.bottomCenter,
+      colors: [
+        Color(0xFF392014),
+        Color(0xFFC18B4D),
+        Color(0xFF78401D),
+        Color(0xFF32190C),
+      ],
+      stops: [0, .27, .52, 1],
+    );
+    for (final pos in const [.12, .28, .50, .72, .88]) {
       final y = size.height * pos;
-
-      // Needle puncture holes on left and right sides of fold
-      canvas.drawCircle(Offset(centerX - 13, y), 1.8, holePaint);
-      canvas.drawCircle(Offset(centerX + 13, y), 1.8, holePaint);
-
-      // Cord cast shadow (downward slant)
-      canvas.drawLine(
-        Offset(centerX - 12, y + 1.6),
-        Offset(centerX + 12, y + 1.6),
-        shadowPaint,
-      );
-
-      // Hemp / leather braided cord stitch
-      canvas.drawLine(
-        Offset(centerX - 12, y),
-        Offset(centerX + 12, y),
-        cordPaint,
-      );
-
-      // Cord thread highlight (matte, muted)
-      canvas.drawLine(
-        Offset(centerX - 11, y - 0.5),
-        Offset(centerX + 11, y - 0.5),
-        cordHighlightPaint,
-      );
+      for (final x in [centerX - 14, centerX + 14]) {
+        final socket = Offset(x, y);
+        canvas.drawCircle(socket, 4, Paint()..color = const Color(0x88683312));
+        canvas.drawCircle(socket, 3, Paint()..color = const Color(0xFF211109));
+      }
+      final loop = Path()
+        ..moveTo(centerX - 14, y)
+        ..quadraticBezierTo(centerX, y - 3, centerX + 14, y);
+      final stroke = Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeCap = StrokeCap.round
+        ..strokeWidth = 5
+        ..color = const Color(0x880F0703);
+      canvas.drawPath(loop.shift(const Offset(0, 2)), stroke);
+      stroke
+        ..color = Colors.white
+        ..strokeWidth = 4
+        ..shader = bronze.createShader(Rect.fromLTWH(centerX - 14, y - 3.5, 28, 5));
+      canvas.drawPath(loop, stroke);
     }
   }
 

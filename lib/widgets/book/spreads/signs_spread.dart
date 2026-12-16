@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import '../../../core/audio/witcher_audio.dart';
 import '../../../core/constants/resume_data.dart';
 import '../../../core/theme/witcher_colors.dart';
@@ -52,7 +53,10 @@ class _SignsSpreadState extends State<SignsSpread> {
               isTurnBackwards: true,
               child: SingleChildScrollView(
                 physics: const BouncingScrollPhysics(),
-                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 14,
+                  vertical: 8,
+                ),
                 child: _buildSignsListLeaf(signs),
               ),
             ),
@@ -68,7 +72,10 @@ class _SignsSpreadState extends State<SignsSpread> {
               turnPageLabel: "NOTICE BOARD ⮞",
               child: SingleChildScrollView(
                 physics: const BouncingScrollPhysics(),
-                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 14,
+                  vertical: 8,
+                ),
                 child: _buildSignShowcaseLeaf(selectedSign),
               ),
             ),
@@ -106,11 +113,13 @@ class _SignsSpreadState extends State<SignsSpread> {
       children: [
         WitcherBookTheme.buildDropCap("S", "igils of the Neural Grandmaster"),
         const SizedBox(height: 8),
-        Text(
-          "Select a Witcher sign to unveil its technical mastery, combat proficiencies, and armor tier hierarchy.",
-          style: WitcherTypography.parchmentBody.copyWith(
-            fontSize: 12.5,
-            color: WitcherColors.inkMuted,
+        WitcherBookTheme.passage(
+          Text(
+            "Select a Witcher sign to unveil its technical mastery, combat proficiencies, and armor tier hierarchy.",
+            style: WitcherTypography.parchmentBody.copyWith(
+              fontSize: 12.5,
+              color: WitcherColors.inkMuted,
+            ),
           ),
         ),
         const SizedBox(height: 14),
@@ -155,11 +164,7 @@ class _SignsSpreadState extends State<SignsSpread> {
                 ],
               ),
               child: Center(
-                child: Icon(
-                  sign.icon,
-                  size: 20,
-                  color: sign.signColor,
-                ),
+                child: Icon(sign.icon, size: 20, color: sign.signColor),
               ),
             ),
             const SizedBox(width: 12),
@@ -191,9 +196,11 @@ class _SignsSpreadState extends State<SignsSpread> {
         const SizedBox(height: 8),
 
         // Lore Description
-        Text(
-          sign.signDescription,
-          style: WitcherTypography.parchmentBody.copyWith(height: 1.55),
+        WitcherBookTheme.passage(
+          Text(
+            sign.signDescription,
+            style: WitcherTypography.parchmentBody.copyWith(height: 1.55),
+          ),
         ),
         const SizedBox(height: 16),
 
@@ -240,7 +247,6 @@ class _SignsSpreadState extends State<SignsSpread> {
                     style: WitcherTypography.parchmentBody.copyWith(
                       fontSize: 10.5,
                       color: WitcherColors.inkMuted,
-                      fontStyle: FontStyle.italic,
                     ),
                   ),
                 ],
@@ -250,7 +256,10 @@ class _SignsSpreadState extends State<SignsSpread> {
                   decoration: BoxDecoration(
                     color: const Color(0xFFC4B28B),
                     borderRadius: BorderRadius.circular(1.5),
-                    border: Border.all(color: const Color(0xFFA6936C), width: 0.8),
+                    border: Border.all(
+                      color: const Color(0xFFA6936C),
+                      width: 0.8,
+                    ),
                   ),
                   child: FractionallySizedBox(
                     alignment: Alignment.centerLeft,
@@ -283,11 +292,23 @@ class _SignsSpreadState extends State<SignsSpread> {
           decoration: WitcherBookTheme.cardInsetDecoration(),
           child: Column(
             children: const [
-              _LegendRow("Grandmaster", "Peak battle-tested production proficiency (95%+)", WitcherColors.tierGrandmaster),
+              _LegendRow(
+                "Grandmaster",
+                "Peak battle-tested production proficiency (95%+)",
+                WitcherColors.tierGrandmaster,
+              ),
               SizedBox(height: 5),
-              _LegendRow("Mastercrafted", "High advanced enterprise & architectural mastery (85%+)", WitcherColors.tierMastercrafted),
+              _LegendRow(
+                "Mastercrafted",
+                "High advanced enterprise & architectural mastery (85%+)",
+                WitcherColors.tierMastercrafted,
+              ),
               SizedBox(height: 5),
-              _LegendRow("Superior", "Strong production competence & deep hands-on expertise (75%+)", WitcherColors.tierSuperior),
+              _LegendRow(
+                "Superior",
+                "Strong production competence & deep hands-on expertise (75%+)",
+                WitcherColors.tierSuperior,
+              ),
             ],
           ),
         ),
@@ -347,11 +368,7 @@ class _SignCardState extends State<_SignCard> {
                   border: Border.all(color: sign.signColor, width: 1.5),
                 ),
                 child: Center(
-                  child: Icon(
-                    sign.icon,
-                    size: 16,
-                    color: sign.signColor,
-                  ),
+                  child: Icon(sign.icon, size: 16, color: sign.signColor),
                 ),
               ),
               const SizedBox(width: 12),
@@ -363,7 +380,9 @@ class _SignCardState extends State<_SignCard> {
                       sign.signName.toUpperCase(),
                       style: WitcherTypography.parchmentHeading.copyWith(
                         fontSize: 13,
-                        color: isSelected ? WitcherColors.inkCrimson : WitcherColors.inkPrimary,
+                        color: isSelected
+                            ? WitcherColors.inkCrimson
+                            : WitcherColors.inkPrimary,
                       ),
                     ),
                     Text(
@@ -422,8 +441,7 @@ class _LegendRow extends StatelessWidget {
         Expanded(
           child: Text(
             desc,
-            style: TextStyle(
-              fontFamily: 'Marcellus',
+            style: WitcherTypography.parchmentBody.copyWith(
               fontSize: 10.5,
               color: WitcherColors.inkMuted,
             ),

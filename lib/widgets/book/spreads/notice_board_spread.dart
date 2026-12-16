@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
+
 import '../../../core/audio/witcher_audio.dart';
 import '../../../core/constants/resume_data.dart';
 import '../../../core/theme/witcher_colors.dart';
@@ -80,7 +81,10 @@ class _NoticeBoardSpreadState extends State<NoticeBoardSpread> {
               isTurnBackwards: true,
               child: SingleChildScrollView(
                 physics: const BouncingScrollPhysics(),
-                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 14,
+                  vertical: 8,
+                ),
                 child: _buildBountyNoticeLetterLeaf(context),
               ),
             ),
@@ -96,7 +100,10 @@ class _NoticeBoardSpreadState extends State<NoticeBoardSpread> {
               turnPageLabel: "GLOSSARY ⮞",
               child: SingleChildScrollView(
                 physics: const BouncingScrollPhysics(),
-                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 14,
+                  vertical: 8,
+                ),
                 child: _buildDispatchLeaf(context),
               ),
             ),
@@ -137,18 +144,7 @@ class _NoticeBoardSpreadState extends State<NoticeBoardSpread> {
 
         // The Folded Letter Container (3 horizontal folded panels with wax seal at bottom)
         Container(
-          decoration: BoxDecoration(
-            color: const Color(0xFFBAA77F),
-            borderRadius: BorderRadius.circular(3),
-            border: Border.all(color: const Color(0xFFA6936C), width: 1.2),
-            boxShadow: const [
-              BoxShadow(
-                color: Color(0x33000000),
-                blurRadius: 10,
-                offset: Offset(0, 4),
-              ),
-            ],
-          ),
+          decoration: WitcherBookTheme.cardInsetDecoration(),
           child: Stack(
             children: [
               Padding(
@@ -160,14 +156,19 @@ class _NoticeBoardSpreadState extends State<NoticeBoardSpread> {
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        Text(
-                          "OFFICIAL BOUNTY PROCLAMATION",
-                          style: WitcherTypography.parchmentFolio.copyWith(
-                            color: WitcherColors.inkCrimson,
-                            fontWeight: FontWeight.w800,
+                        Flexible(
+                          child: Text(
+                            "OFFICIAL BOUNTY PROCLAMATION",
+                            style: WitcherTypography.parchmentFolio.copyWith(
+                              color: WitcherColors.inkCrimson,
+                              fontWeight: FontWeight.w800,
+                            ),
                           ),
                         ),
-                        const Text("⚜", style: TextStyle(color: WitcherColors.inkGold)),
+                        const Text(
+                          "⚜",
+                          style: TextStyle(color: WitcherColors.inkGold),
+                        ),
                       ],
                     ),
                     const SizedBox(height: 6),
@@ -238,7 +239,6 @@ class _NoticeBoardSpreadState extends State<NoticeBoardSpread> {
                       "Inquiries may be dispatched via Raven or Direct Courier.",
                       style: WitcherTypography.parchmentBody.copyWith(
                         fontSize: 12,
-                        fontStyle: FontStyle.italic,
                       ),
                     ),
                     const SizedBox(height: 24),
@@ -358,11 +358,7 @@ class _NoticeBoardSpreadState extends State<NoticeBoardSpread> {
         // Dual Dossier Download Section
         Container(
           padding: const EdgeInsets.all(12),
-          decoration: BoxDecoration(
-            color: const Color(0xFFBAA77F),
-            borderRadius: BorderRadius.circular(3),
-            border: Border.all(color: WitcherColors.inkGold, width: 1.2),
-          ),
+          decoration: WitcherBookTheme.cardInsetDecoration(),
           child: Row(
             children: [
               WitcherWaxSeal(
@@ -481,21 +477,19 @@ class _NoticeBoardSpreadState extends State<NoticeBoardSpread> {
     return TextField(
       controller: controller,
       maxLines: maxLines,
-      style: const TextStyle(
-        fontFamily: 'Plus Jakarta Sans',
-        fontSize: 12,
+      style: WitcherTypography.parchmentBody.copyWith(
+        fontSize: 13,
         color: WitcherColors.inkPrimary,
       ),
       decoration: InputDecoration(
         prefixIcon: Icon(icon, size: 16, color: WitcherColors.inkMuted),
         hintText: label,
-        hintStyle: const TextStyle(
-          fontFamily: 'Marcellus',
-          fontSize: 11.5,
+        hintStyle: WitcherTypography.parchmentBody.copyWith(
+          fontSize: 13,
           color: WitcherColors.inkMuted,
         ),
         filled: true,
-        fillColor: const Color(0xFFB2A078),
+        fillColor: WitcherBookTheme.fieldFill,
         contentPadding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(2),
@@ -503,7 +497,10 @@ class _NoticeBoardSpreadState extends State<NoticeBoardSpread> {
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(2),
-          borderSide: const BorderSide(color: WitcherColors.inkCrimson, width: 1.2),
+          borderSide: const BorderSide(
+            color: WitcherColors.inkCrimson,
+            width: 1.2,
+          ),
         ),
       ),
     );

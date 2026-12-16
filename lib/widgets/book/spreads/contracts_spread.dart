@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
+
 import '../../../core/audio/witcher_audio.dart';
 import '../../../core/constants/resume_data.dart';
 import '../../../core/theme/witcher_colors.dart';
@@ -78,7 +79,10 @@ class _ContractsSpreadState extends State<ContractsSpread> {
               isTurnBackwards: true,
               child: SingleChildScrollView(
                 physics: const BouncingScrollPhysics(),
-                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 14,
+                  vertical: 8,
+                ),
                 child: _buildContractsListLeaf(contracts),
               ),
             ),
@@ -94,7 +98,10 @@ class _ContractsSpreadState extends State<ContractsSpread> {
               turnPageLabel: "SIGNS & ARSENAL ⮞",
               child: SingleChildScrollView(
                 physics: const BouncingScrollPhysics(),
-                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 14,
+                  vertical: 8,
+                ),
                 child: _buildTelemetryLeaf(selectedContract),
               ),
             ),
@@ -132,11 +139,13 @@ class _ContractsSpreadState extends State<ContractsSpread> {
       children: [
         WitcherBookTheme.buildDropCap("O", "fficial Guild Registry"),
         const SizedBox(height: 8),
-        Text(
-          "Select a parchment to study tactical telemetry. Tap twice or press the red wax seal to inspect the source codex on GitHub.",
-          style: WitcherTypography.parchmentBody.copyWith(
-            fontSize: 12.5,
-            color: WitcherColors.inkMuted,
+        WitcherBookTheme.passage(
+          Text(
+            "Select a parchment to study tactical telemetry. Tap twice or press the red wax seal to inspect the source codex on GitHub.",
+            style: WitcherTypography.parchmentBody.copyWith(
+              fontSize: 12.5,
+              color: WitcherColors.inkMuted,
+            ),
           ),
         ),
         const SizedBox(height: 14),
@@ -154,7 +163,11 @@ class _ContractsSpreadState extends State<ContractsSpread> {
     );
   }
 
-  Widget _buildContractCard(ContractModel contract, bool isSelected, int index) {
+  Widget _buildContractCard(
+    ContractModel contract,
+    bool isSelected,
+    int index,
+  ) {
     return _InteractiveContractCard(
       contract: contract,
       isSelected: isSelected,
@@ -202,9 +215,11 @@ class _ContractsSpreadState extends State<ContractsSpread> {
         const SizedBox(height: 8),
 
         // Combat Brief Description
-        Text(
-          contract.description,
-          style: WitcherTypography.parchmentBody.copyWith(height: 1.55),
+        WitcherBookTheme.passage(
+          Text(
+            contract.description,
+            style: WitcherTypography.parchmentBody.copyWith(height: 1.55),
+          ),
         ),
         const SizedBox(height: 14),
 
@@ -261,23 +276,35 @@ class _ContractsSpreadState extends State<ContractsSpread> {
           ),
         ),
         const SizedBox(height: 6),
-        ...contract.highlights.map((highlight) {
-          return Padding(
-            padding: const EdgeInsets.only(bottom: 6),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const Text("❖ ", style: TextStyle(color: WitcherColors.inkCrimson, fontSize: 10)),
-                Expanded(
-                  child: Text(
-                    highlight,
-                    style: WitcherTypography.parchmentBody.copyWith(fontSize: 12),
-                  ),
+        WitcherBookTheme.passage(
+          Column(
+            children: contract.highlights.map((highlight) {
+              return Padding(
+                padding: const EdgeInsets.only(bottom: 6),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Text(
+                      "❖ ",
+                      style: TextStyle(
+                        color: WitcherColors.inkCrimson,
+                        fontSize: 10,
+                      ),
+                    ),
+                    Expanded(
+                      child: Text(
+                        highlight,
+                        style: WitcherTypography.parchmentBody.copyWith(
+                          fontSize: 12,
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
-              ],
-            ),
-          );
-        }),
+              );
+            }).toList(),
+          ),
+        ),
         const SizedBox(height: 14),
 
         // Tech Runes (Tech Stack)
@@ -296,7 +323,7 @@ class _ContractsSpreadState extends State<ContractsSpread> {
             return Container(
               padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
               decoration: BoxDecoration(
-                color: const Color(0xFFBAA982),
+                color: WitcherBookTheme.tagFill,
                 borderRadius: BorderRadius.circular(2),
                 border: Border.all(color: const Color(0xFFA6936C), width: 1),
               ),
@@ -344,7 +371,8 @@ class _InteractiveContractCard extends StatefulWidget {
   });
 
   @override
-  State<_InteractiveContractCard> createState() => _InteractiveContractCardState();
+  State<_InteractiveContractCard> createState() =>
+      _InteractiveContractCardState();
 }
 
 class _InteractiveContractCardState extends State<_InteractiveContractCard> {
@@ -386,8 +414,8 @@ class _InteractiveContractCardState extends State<_InteractiveContractCard> {
                         color: isSelected
                             ? WitcherColors.inkCrimson
                             : (_isHovered
-                                ? WitcherColors.inkCrimsonBright
-                                : WitcherColors.inkPrimary),
+                                  ? WitcherColors.inkCrimsonBright
+                                  : WitcherColors.inkPrimary),
                         fontWeight: FontWeight.w700,
                       ),
                       overflow: TextOverflow.ellipsis,
@@ -415,11 +443,13 @@ class _InteractiveContractCardState extends State<_InteractiveContractCard> {
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Text(
-                    contract.domain.toUpperCase(),
-                    style: WitcherTypography.parchmentFolio.copyWith(
-                      fontSize: 9,
-                      color: WitcherColors.inkGold,
+                  Flexible(
+                    child: Text(
+                      contract.domain.toUpperCase(),
+                      style: WitcherTypography.parchmentFolio.copyWith(
+                        fontSize: 9,
+                        color: WitcherColors.inkGold,
+                      ),
                     ),
                   ),
                   Text(

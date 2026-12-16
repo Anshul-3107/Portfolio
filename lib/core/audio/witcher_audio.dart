@@ -43,7 +43,7 @@ class WitcherAudio {
   static void sign() {}
   static void sword() => play('sword');
 
-  // Ambient Soundtrack Controls (Kaer Morhen & Ard Skellig)
+  // Ambient Soundtrack Controls
   static void startAmbient() => platformStartWitcherAmbient();
   static void pauseAmbient() => platformPauseWitcherAmbient();
   static void resumeAmbient() => platformResumeWitcherAmbient();

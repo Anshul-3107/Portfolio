@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import '../../../core/audio/witcher_audio.dart';
 import '../../../core/constants/resume_data.dart';
 import '../../../core/theme/witcher_colors.dart';
@@ -37,7 +38,10 @@ class GlossarySpread extends StatelessWidget {
               isTurnBackwards: true,
               child: SingleChildScrollView(
                 physics: const BouncingScrollPhysics(),
-                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 14,
+                  vertical: 8,
+                ),
                 child: _buildAcademicLeaf(context),
               ),
             ),
@@ -53,7 +57,10 @@ class GlossarySpread extends StatelessWidget {
               turnPageLabel: "CHAPTER I ⮞",
               child: SingleChildScrollView(
                 physics: const BouncingScrollPhysics(),
-                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 14,
+                  vertical: 8,
+                ),
                 child: _buildAccreditationsLeaf(context),
               ),
             ),
@@ -91,11 +98,13 @@ class GlossarySpread extends StatelessWidget {
       children: [
         WitcherBookTheme.buildDropCap("A", "cademic Lineages & Bastions"),
         const SizedBox(height: 8),
-        Text(
-          "Rigorous foundational training and computational alchemy forged across premier institutions of higher learning.",
-          style: WitcherTypography.parchmentBody.copyWith(
-            fontSize: 12.5,
-            color: WitcherColors.inkMuted,
+        WitcherBookTheme.passage(
+          Text(
+            "Rigorous foundational training and computational alchemy forged across premier institutions of higher learning.",
+            style: WitcherTypography.parchmentBody.copyWith(
+              fontSize: 12.5,
+              color: WitcherColors.inkMuted,
+            ),
           ),
         ),
         const SizedBox(height: 14),
@@ -119,7 +128,9 @@ class GlossarySpread extends StatelessWidget {
                         edu.institution.toUpperCase(),
                         style: WitcherTypography.parchmentHeading.copyWith(
                           fontSize: 13.5,
-                          color: isVit ? WitcherColors.inkCrimson : WitcherColors.inkPrimary,
+                          color: isVit
+                              ? WitcherColors.inkCrimson
+                              : WitcherColors.inkPrimary,
                         ),
                       ),
                     ),
@@ -189,18 +200,7 @@ class GlossarySpread extends StatelessWidget {
           return Container(
             margin: const EdgeInsets.only(bottom: 12),
             padding: const EdgeInsets.all(12),
-            decoration: BoxDecoration(
-              color: const Color(0xFFBAA982),
-              borderRadius: BorderRadius.circular(3),
-              border: Border.all(color: const Color(0xFF7A5812), width: 1.2),
-              boxShadow: const [
-                BoxShadow(
-                  color: Color(0x20000000),
-                  blurRadius: 6,
-                  offset: Offset(0, 2),
-                ),
-              ],
-            ),
+            decoration: WitcherBookTheme.cardInsetDecoration(),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -321,7 +321,7 @@ class _EducationPill extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
       decoration: BoxDecoration(
-        color: const Color(0xFFB2A078),
+        color: WitcherBookTheme.tagFill,
         borderRadius: BorderRadius.circular(2),
         border: Border.all(color: const Color(0xFFA6936C), width: 0.8),
       ),

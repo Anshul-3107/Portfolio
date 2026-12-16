@@ -66,8 +66,8 @@ class WitcherTypography {
   static TextStyle get bodyMedium => const TextStyle(
         fontFamily: fontBody,
         fontFamilyFallback: fallbackSans,
-        fontSize: 13.5,
-        fontWeight: FontWeight.w400,
+        fontSize: 14,
+        fontWeight: FontWeight.w500,
         height: 1.55,
         color: WitcherColors.textParchment,
       );
@@ -145,10 +145,11 @@ class WitcherTypography {
       );
 
   static TextStyle get parchmentBody => const TextStyle(
-        fontFamily: fontLore,
+        fontFamily: 'Merienda',
+        fontVariations: [FontVariation('wght', 700)],
         fontFamilyFallback: fallbackSerif,
-        fontSize: 13.5,
-        fontWeight: FontWeight.w400,
+        fontSize: 14,
+        fontWeight: FontWeight.w700,
         height: 1.55,
         color: WitcherColors.inkSecondary,
       );

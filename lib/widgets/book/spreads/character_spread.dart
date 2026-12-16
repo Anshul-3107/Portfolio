@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import '../../../core/audio/witcher_audio.dart';
 import '../../../core/constants/resume_data.dart';
 import '../../../core/theme/witcher_colors.dart';
@@ -37,7 +38,10 @@ class CharacterSpread extends StatelessWidget {
               folioNumber: "FOLIO I • THE PATH OF THE WOLF",
               child: SingleChildScrollView(
                 physics: const BouncingScrollPhysics(),
-                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 14,
+                  vertical: 8,
+                ),
                 child: _buildDossierLeaf(context),
               ),
             ),
@@ -53,7 +57,10 @@ class CharacterSpread extends StatelessWidget {
               turnPageLabel: "CONTRACTS ⮞",
               child: SingleChildScrollView(
                 physics: const BouncingScrollPhysics(),
-                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 14,
+                  vertical: 8,
+                ),
                 child: _buildLoreLeaf(context),
               ),
             ),
@@ -109,7 +116,9 @@ class CharacterSpread extends StatelessWidget {
               height: 120,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                color: const Color(0xFF1E150E), // Obsidian / cast-iron circular coin plate
+                color: const Color(
+                  0xFF1E150E,
+                ), // Obsidian / cast-iron circular coin plate
                 border: Border.all(color: const Color(0xFF8F7026), width: 2.2),
                 boxShadow: const [
                   BoxShadow(
@@ -127,7 +136,10 @@ class CharacterSpread extends StatelessWidget {
                     height: 106,
                     decoration: BoxDecoration(
                       shape: BoxShape.circle,
-                      border: Border.all(color: const Color(0x55C59B3C), width: 1.0),
+                      border: Border.all(
+                        color: const Color(0x55C59B3C),
+                        width: 1.0,
+                      ),
                     ),
                   ),
                   const Center(
@@ -142,10 +154,10 @@ class CharacterSpread extends StatelessWidget {
 
         // Character Name & Title
         Text(
-          ResumeData.name.toUpperCase(),
-          style: WitcherTypography.parchmentHeading.copyWith(
-            fontSize: 20,
-            letterSpacing: 2.2,
+          ResumeData.name,
+          style: WitcherTypography.parchmentBody.copyWith(
+            fontSize: 24,
+            height: 1.35,
           ),
         ),
         const SizedBox(height: 3),
@@ -158,13 +170,14 @@ class CharacterSpread extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 2),
-        Text(
-          "${ResumeData.rank} • ${ResumeData.witcherSchool}",
-          textAlign: TextAlign.center,
-          style: WitcherTypography.parchmentBody.copyWith(
-            fontSize: 11,
-            color: WitcherColors.inkMuted,
-            fontStyle: FontStyle.italic,
+        WitcherBookTheme.passage(
+          Text(
+            "${ResumeData.rank} • ${ResumeData.witcherSchool}",
+            textAlign: TextAlign.center,
+            style: WitcherTypography.parchmentBody.copyWith(
+              fontSize: 12,
+              color: WitcherColors.inkMuted,
+            ),
           ),
         ),
         const SizedBox(height: 12),
@@ -199,24 +212,50 @@ class CharacterSpread extends StatelessWidget {
             children: [
               Row(
                 children: [
-                  const Icon(Icons.shield_rounded, size: 14, color: WitcherColors.inkCrimson),
+                  const Icon(
+                    Icons.shield_rounded,
+                    size: 14,
+                    color: WitcherColors.inkCrimson,
+                  ),
                   const SizedBox(width: 8),
-                  Text(
-                    "WITCHER ATTRIBUTES & VITALITY",
-                    style: WitcherTypography.parchmentFolio.copyWith(
-                      color: WitcherColors.inkCrimson,
-                      fontWeight: FontWeight.w800,
-                      fontSize: 11,
+                  Flexible(
+                    child: Text(
+                      "WITCHER ATTRIBUTES & VITALITY",
+                      style: WitcherTypography.parchmentFolio.copyWith(
+                        color: WitcherColors.inkCrimson,
+                        fontWeight: FontWeight.w800,
+                        fontSize: 12,
+                      ),
                     ),
                   ),
                 ],
               ),
               const SizedBox(height: 8),
-              _buildManuscriptStatBar("Vigor (Python & Model Architectures)", 0.96, "96%"),
-              _buildManuscriptStatBar("Quen Shield (Cloud Security & AWS)", 0.92, "92%"),
-              _buildManuscriptStatBar("Reflexes (Django REST & Scalable APIs)", 0.88, "88%"),
-              _buildManuscriptStatBar("Sign Mastery (Flutter Cross-Platform)", 0.90, "90%"),
-              _buildManuscriptStatBar("Toxic Tolerance (Deep Learning Warfare)", 0.85, "85%"),
+              _buildManuscriptStatBar(
+                "Vigor (Python & Model Architectures)",
+                0.96,
+                "96%",
+              ),
+              _buildManuscriptStatBar(
+                "Quen Shield (Cloud Security & AWS)",
+                0.92,
+                "92%",
+              ),
+              _buildManuscriptStatBar(
+                "Reflexes (Django REST & Scalable APIs)",
+                0.88,
+                "88%",
+              ),
+              _buildManuscriptStatBar(
+                "Sign Mastery (Flutter Cross-Platform)",
+                0.90,
+                "90%",
+              ),
+              _buildManuscriptStatBar(
+                "Toxic Tolerance (Deep Learning Warfare)",
+                0.85,
+                "85%",
+              ),
             ],
           ),
         ),
@@ -263,11 +302,13 @@ class CharacterSpread extends StatelessWidget {
         // Drop Cap Lore Narrative
         WitcherBookTheme.buildDropCap("A", "nshul of the Neural School"),
         const SizedBox(height: 10),
-        Text(
-          ResumeData.bio,
-          style: WitcherTypography.parchmentBody.copyWith(
-            height: 1.6,
-            fontSize: 13,
+        WitcherBookTheme.passage(
+          Text(
+            ResumeData.bio,
+            style: WitcherTypography.parchmentBody.copyWith(
+              height: 1.6,
+              fontSize: 14,
+            ),
           ),
         ),
         const SizedBox(height: 12),
@@ -276,17 +317,14 @@ class CharacterSpread extends StatelessWidget {
         Container(
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
           decoration: BoxDecoration(
-            color: const Color(0xFFBAA982),
-            borderRadius: BorderRadius.circular(3),
-            border: Border(
-              left: BorderSide(color: const Color(0xFF6B1914), width: 3.5),
+            gradient: WitcherBookTheme.cardInsetDecoration().gradient,
+            border: const Border(
+              left: BorderSide(color: Color(0xFF6B1914), width: 3.5),
             ),
           ),
           child: Text(
             ResumeData.witcherMotto,
-            style: TextStyle(
-              fontFamily: 'Marcellus',
-              fontStyle: FontStyle.italic,
+            style: WitcherTypography.parchmentBody.copyWith(
               fontSize: 12.5,
               height: 1.5,
               color: WitcherColors.inkPrimary,
@@ -301,7 +339,7 @@ class CharacterSpread extends StatelessWidget {
           style: WitcherTypography.parchmentFolio.copyWith(
             color: WitcherColors.inkGold,
             fontWeight: FontWeight.w800,
-            fontSize: 11,
+            fontSize: 12,
           ),
         ),
         const SizedBox(height: 8),
@@ -328,7 +366,11 @@ class CharacterSpread extends StatelessWidget {
     );
   }
 
-  Widget _buildManuscriptStatBar(String label, double progress, String valueText) {
+  Widget _buildManuscriptStatBar(
+    String label,
+    double progress,
+    String valueText,
+  ) {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 4),
       child: Column(
@@ -337,12 +379,14 @@ class CharacterSpread extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(
-                label,
-                style: WitcherTypography.parchmentBody.copyWith(
-                  fontSize: 11.5,
-                  fontWeight: FontWeight.w600,
-                  color: WitcherColors.inkPrimary,
+              Expanded(
+                child: Text(
+                  label,
+                  style: WitcherTypography.parchmentBody.copyWith(
+                    fontSize: 11.5,
+                    fontWeight: FontWeight.w600,
+                    color: WitcherColors.inkPrimary,
+                  ),
                 ),
               ),
               Text(
@@ -401,7 +445,7 @@ class _ParchmentSealBadge extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
       decoration: BoxDecoration(
-        color: const Color(0xFFBAA982),
+        color: WitcherBookTheme.tagFill,
         borderRadius: BorderRadius.circular(2),
         border: Border.all(color: color.withValues(alpha: 0.6), width: 1),
       ),
@@ -437,7 +481,7 @@ class _ManuscriptTag extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
       decoration: BoxDecoration(
-        color: const Color(0xFFBAA982),
+        color: WitcherBookTheme.tagFill,
         borderRadius: BorderRadius.circular(2),
         border: Border.all(color: signColor.withValues(alpha: 0.5), width: 1),
       ),
@@ -447,10 +491,7 @@ class _ManuscriptTag extends StatelessWidget {
           Container(
             width: 5,
             height: 5,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              color: signColor,
-            ),
+            decoration: BoxDecoration(shape: BoxShape.circle, color: signColor),
           ),
           const SizedBox(width: 5),
           Text(

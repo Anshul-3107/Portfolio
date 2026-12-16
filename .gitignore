@@ -54,3 +54,9 @@ app.*.map.json
 __pycache__/
 *.py[cod]
 db.sqlite3
+
+# Local preview recordings excluded from publication
+/web/assets/audio/banks_short.mp3
+/web/assets/audio/slopes_short.mp3
+/web/assets/audio/tree_short.mp3
+/web/assets/audio/vagabond_short.mp3
