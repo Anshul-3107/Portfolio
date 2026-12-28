@@ -14,7 +14,7 @@ void main() {
       ..addFont(rootBundle.load('assets/fonts/Merienda.ttf'));
     await font.load();
   });
-  for (final width in [390.0, 1440.0, 1536.0]) {
+  for (final width in [320.0, 390.0, 768.0, 920.0, 1440.0, 1536.0]) {
     final desktop = width > 900;
     void noop() {}
     final chapters = [

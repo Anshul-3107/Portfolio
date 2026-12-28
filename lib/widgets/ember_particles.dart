@@ -1,5 +1,7 @@
 import 'dart:math';
+
 import 'package:flutter/material.dart';
+
 import '../core/theme/witcher_colors.dart';
 
 class EmberParticles extends StatefulWidget {
@@ -28,7 +30,7 @@ class _EmberParticlesState extends State<EmberParticles>
     _controller = AnimationController(
       vsync: this,
       duration: const Duration(seconds: 16),
-    )..repeat();
+    );
 
     for (int i = 0; i < widget.particleCount; i++) {
       _embers.add(_createEmber(initial: true));
@@ -40,15 +42,31 @@ class _EmberParticlesState extends State<EmberParticles>
     return _Ember(
       x: _random.nextDouble(),
       y: initial ? _random.nextDouble() : 1.05 + _random.nextDouble() * 0.1,
-      size: isSpark ? 1.0 + _random.nextDouble() * 1.5 : 2.0 + _random.nextDouble() * 2.8,
-      speed: isSpark ? 0.07 + _random.nextDouble() * 0.11 : 0.035 + _random.nextDouble() * 0.065,
+      size: isSpark
+          ? 1.0 + _random.nextDouble() * 1.5
+          : 2.0 + _random.nextDouble() * 2.8,
+      speed: isSpark
+          ? 0.07 + _random.nextDouble() * 0.11
+          : 0.035 + _random.nextDouble() * 0.065,
       drift: (_random.nextDouble() - 0.5) * 0.04,
       alpha: 0.3 + _random.nextDouble() * 0.6,
       flickerPhase: _random.nextDouble() * 2 * pi,
       color: _random.nextBool()
           ? WitcherColors.goldBright
-          : (_random.nextDouble() < 0.3 ? const Color(0xFFFF7043) : WitcherColors.crimsonBright),
+          : (_random.nextDouble() < 0.3
+                ? const Color(0xFFFF7043)
+                : WitcherColors.crimsonBright),
     );
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (MediaQuery.disableAnimationsOf(context)) {
+      _controller.stop();
+    } else if (!_controller.isAnimating) {
+      _controller.repeat();
+    }
   }
 
   @override
@@ -59,6 +77,7 @@ class _EmberParticlesState extends State<EmberParticles>
 
   @override
   Widget build(BuildContext context) {
+    if (MediaQuery.disableAnimationsOf(context)) return widget.child;
     return AnimatedBuilder(
       animation: _controller,
       builder: (context, child) {
@@ -67,7 +86,9 @@ class _EmberParticlesState extends State<EmberParticles>
         for (int i = 0; i < _embers.length; i++) {
           final ember = _embers[i];
           ember.y -= ember.speed * 0.012;
-          ember.x += (ember.drift + sin(animValue + ember.flickerPhase) * 0.01) * 0.012;
+          ember.x +=
+              (ember.drift + sin(animValue + ember.flickerPhase) * 0.01) *
+              0.012;
 
           if (ember.y < -0.05) {
             ember.y = 1.05;
@@ -79,7 +100,7 @@ class _EmberParticlesState extends State<EmberParticles>
           child: child,
         );
       },
-      child: widget.child,
+      child: RepaintBoundary(child: widget.child),
     );
   }
 }
@@ -155,7 +176,8 @@ class _EmberPainter extends CustomPainter {
       final dx = ember.x * w;
       final dy = ember.y * h;
 
-      final flicker = (sin(progress * 14 + ember.flickerPhase) * 0.25 + 0.75).clamp(0.2, 1.0);
+      final flicker = (sin(progress * 14 + ember.flickerPhase) * 0.25 + 0.75)
+          .clamp(0.2, 1.0);
       final currentAlpha = (ember.alpha * flicker).clamp(0.0, 1.0);
 
       // Soft ambient bloom halo

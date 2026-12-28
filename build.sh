@@ -22,4 +22,12 @@ else
   flutter build web --release
 fi
 
+# Social crawlers need absolute URLs in the initial HTML.
+origin="${SITE_URL:-${VERCEL_PROJECT_PRODUCTION_URL:-$VERCEL_URL}}"
+if [[ "$origin" =~ ^(https://)?([a-zA-Z0-9.-]+)/?$ ]]; then
+  base="https://${BASH_REMATCH[2]}"
+  sed -i -e "s|/portfolio-card.png|$base/portfolio-card.png|" \
+         -e "s|</head>|<link rel=\"canonical\" href=\"$base/\"></head>|" build/web/index.html
+fi
+
 echo "=== Build Complete! Output at build/web ==="

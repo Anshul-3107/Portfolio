@@ -1,3 +1,5 @@
+import '../engraving.dart';
+
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -28,6 +30,22 @@ class ContractsSpread extends StatefulWidget {
 }
 
 class _ContractsSpreadState extends State<ContractsSpread> {
+  final _details = GlobalKey();
+  void _showDetails() {
+    if (widget.isDesktop) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final target = _details.currentContext;
+      if (target != null) {
+        Scrollable.ensureVisible(
+          target,
+          duration: MediaQuery.disableAnimationsOf(target)
+              ? Duration.zero
+              : const Duration(milliseconds: 250),
+        );
+      }
+    });
+  }
+
   int _selectedContractIndex = 0;
   int? _lastClickedIndex;
 
@@ -56,6 +74,7 @@ class _ContractsSpreadState extends State<ContractsSpread> {
         _selectedContractIndex = index;
       });
       _lastClickedIndex = index;
+      _showDetails();
     }
   }
 
@@ -72,11 +91,9 @@ class _ContractsSpreadState extends State<ContractsSpread> {
           Expanded(
             child: WitcherParchmentPage(
               isLeftPage: true,
-              chapterHeader: "CHAPTER II • WITCHER CONTRACT LOG",
-              folioNumber: "FOLIO III • THE MASTER'S LOGBOOK",
+              chapterHeader: "My project ledger",
+              folioNumber: "Page 3",
               onTurnPage: widget.onTurnPrevious,
-              turnPageLabel: "⮜ CHARACTER",
-              isTurnBackwards: true,
               child: SingleChildScrollView(
                 physics: const BouncingScrollPhysics(),
                 padding: const EdgeInsets.symmetric(
@@ -92,10 +109,9 @@ class _ContractsSpreadState extends State<ContractsSpread> {
           Expanded(
             child: WitcherParchmentPage(
               isRightPage: true,
-              chapterHeader: "CHAPTER II • TACTICAL TELEMETRY",
-              folioNumber: "FOLIO IV • CODEX DEPLOYMENTS",
+              chapterHeader: "Notes from the workshop",
+              folioNumber: "Page 4",
               onTurnPage: widget.onTurnNext,
-              turnPageLabel: "SIGNS & ARSENAL ⮞",
               child: SingleChildScrollView(
                 physics: const BouncingScrollPhysics(),
                 padding: const EdgeInsets.symmetric(
@@ -111,10 +127,9 @@ class _ContractsSpreadState extends State<ContractsSpread> {
     } else {
       // Mobile Single Page Spread
       return WitcherParchmentPage(
-        chapterHeader: "CHAPTER II • CONTRACTS & TELEMETRY",
-        folioNumber: "FOLIO III • BOUNTY LOG",
+        chapterHeader: "My project ledger",
+        folioNumber: "Page 3",
         onTurnPage: widget.onTurnNext,
-        turnPageLabel: "SIGNS & ARSENAL ⮞",
         child: SingleChildScrollView(
           physics: const BouncingScrollPhysics(),
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
@@ -124,7 +139,10 @@ class _ContractsSpreadState extends State<ContractsSpread> {
               const SizedBox(height: 18),
               WitcherBookTheme.buildOrnamentalDivider(symbol: '⚔', height: 20),
               const SizedBox(height: 18),
-              _buildTelemetryLeaf(selectedContract),
+              KeyedSubtree(
+                key: _details,
+                child: _buildTelemetryLeaf(selectedContract),
+              ),
             ],
           ),
         ),
@@ -141,9 +159,9 @@ class _ContractsSpreadState extends State<ContractsSpread> {
         const SizedBox(height: 8),
         WitcherBookTheme.passage(
           Text(
-            "Select a parchment to study tactical telemetry. Tap twice or press the red wax seal to inspect the source codex on GitHub.",
+            "Choose a project for its methods and results. The red seal opens the source on GitHub.",
             style: WitcherTypography.parchmentBody.copyWith(
-              fontSize: 12.5,
+              fontSize: 14,
               color: WitcherColors.inkMuted,
             ),
           ),
@@ -180,6 +198,8 @@ class _ContractsSpreadState extends State<ContractsSpread> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
+        Engraving(_selectedContractIndex, size: widget.isDesktop ? 165 : 125),
+        const SizedBox(height: 12),
         // Title & Tier
         Row(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -200,7 +220,7 @@ class _ContractsSpreadState extends State<ContractsSpread> {
                   Text(
                     contract.subtitle,
                     style: WitcherTypography.parchmentSubheading.copyWith(
-                      fontSize: 12.5,
+                      fontSize: 14,
                       color: WitcherColors.inkGold,
                     ),
                   ),
@@ -226,7 +246,9 @@ class _ContractsSpreadState extends State<ContractsSpread> {
         // Tactical Verified Combat Metrics Grid
         if (contract.combatMetrics.isNotEmpty) ...[
           Text(
-            "VERIFIED COMBAT METRICS",
+            contract.status == ContractStatus.ongoing
+                ? 'IN DEVELOPMENT'
+                : 'RESULTS & IMPLEMENTATION',
             style: WitcherTypography.parchmentFolio.copyWith(
               color: WitcherColors.inkGold,
               fontWeight: FontWeight.w800,
@@ -267,9 +289,34 @@ class _ContractsSpreadState extends State<ContractsSpread> {
           const SizedBox(height: 14),
         ],
 
+        Wrap(
+          alignment: WrapAlignment.center,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          children: [
+            for (final node in const [
+              ['Transactions', 'XGBoost + Isolation Forest', 'Alerts'],
+              ['Leaf image', 'PyTorch CNN', 'FastAPI'],
+              ['Telemetry', 'Anomaly model', 'Alerts'],
+              ['Climate data', 'Random Forest', 'Forecast'],
+            ][_selectedContractIndex])
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const Icon(
+                    Icons.chevron_right,
+                    color: WitcherColors.inkCrimson,
+                  ),
+                  Flexible(
+                    child: Text(node, style: WitcherTypography.parchmentBody),
+                  ),
+                ],
+              ),
+          ],
+        ),
+        const SizedBox(height: 16),
         // Operational Execution Highlights
         Text(
-          "OPERATIONAL HIGHLIGHTS",
+          "METHOD & EVALUATION",
           style: WitcherTypography.parchmentFolio.copyWith(
             color: WitcherColors.inkGold,
             fontWeight: FontWeight.w800,
@@ -295,7 +342,7 @@ class _ContractsSpreadState extends State<ContractsSpread> {
                       child: Text(
                         highlight,
                         style: WitcherTypography.parchmentBody.copyWith(
-                          fontSize: 12,
+                          fontSize: 15,
                         ),
                       ),
                     ),
@@ -390,7 +437,7 @@ class _InteractiveContractCardState extends State<_InteractiveContractCard> {
         WitcherAudio.hover();
       },
       onExit: (_) => setState(() => _isHovered = false),
-      child: GestureDetector(
+      child: InkWell(
         onTap: widget.onTap,
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 180),
@@ -433,10 +480,10 @@ class _InteractiveContractCardState extends State<_InteractiveContractCard> {
               Text(
                 contract.subtitle,
                 style: WitcherTypography.parchmentBody.copyWith(
-                  fontSize: 11,
+                  fontSize: 14,
                   color: WitcherColors.inkMuted,
                 ),
-                maxLines: 1,
+                maxLines: 3,
                 overflow: TextOverflow.ellipsis,
               ),
               const SizedBox(height: 6),
@@ -447,15 +494,15 @@ class _InteractiveContractCardState extends State<_InteractiveContractCard> {
                     child: Text(
                       contract.domain.toUpperCase(),
                       style: WitcherTypography.parchmentFolio.copyWith(
-                        fontSize: 9,
+                        fontSize: 11,
                         color: WitcherColors.inkGold,
                       ),
                     ),
                   ),
                   Text(
-                    "COMPLETED",
+                    contract.status.displayName,
                     style: WitcherTypography.parchmentFolio.copyWith(
-                      fontSize: 9,
+                      fontSize: 11,
                       color: WitcherColors.inkCrimson,
                       fontWeight: FontWeight.w800,
                     ),

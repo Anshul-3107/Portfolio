@@ -1,4 +1,5 @@
 import 'dart:convert';
+
 import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 
@@ -7,16 +8,10 @@ class ChatMessage {
   final String text;
   final DateTime timestamp;
 
-  ChatMessage({
-    required this.sender,
-    required this.text,
-    DateTime? timestamp,
-  }) : timestamp = timestamp ?? DateTime.now();
+  ChatMessage({required this.sender, required this.text, DateTime? timestamp})
+    : timestamp = timestamp ?? DateTime.now();
 
-  Map<String, dynamic> toJson() => {
-        'sender': sender,
-        'text': text,
-      };
+  Map<String, dynamic> toJson() => {'sender': sender, 'text': text};
 }
 
 class DandelionService {
@@ -47,7 +42,10 @@ class DandelionService {
     try {
       final payload = {
         'message': message,
-        'history': history.map((m) => m.toJson()).toList(),
+        'history': history
+            .skip(history.length > 6 ? history.length - 6 : 0)
+            .map((m) => m.toJson())
+            .toList(),
       };
 
       final response = await http

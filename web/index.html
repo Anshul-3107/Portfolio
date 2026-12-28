@@ -4,21 +4,32 @@
   <base href="$FLUTTER_BASE_HREF">
   <meta charset="UTF-8">
   <meta content="IE=Edge" http-equiv="X-UA-Compatible">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <meta name="description" content="Anshul of AI — Grandmaster Witcher of the Neural School. Portfolio of Anshul Arohi, AI/ML Engineer & Systems Developer.">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Anshul Arohi builds machine learning applications with Python, Django, FastAPI and Flutter. Explore FraudLens, Leaf Compass, WeatherWise and InfraIntel.">
   <meta name="theme-color" content="#0d0e11">
 
   <!-- Open Graph -->
-  <meta property="og:title" content="Anshul of AI | Grandmaster Witcher Portfolio">
-  <meta property="og:description" content="AI/ML Engineer, Python Developer, AWS Certified Machine Learning Engineer. Explore contracts, neural signs, and lore.">
+  <meta property="og:title" content="Anshul Arohi | AI/ML Engineer">
+  <meta property="og:description" content="AI/ML Engineer, Python Developer, AWS Certified Machine Learning Engineer. Explore fraud detection, computer vision and forecasting projects.">
   <meta property="og:type" content="website">
 
-  <!-- Fonts Preconnect -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700;900&family=Cinzel:wght@500;600;700;800&family=Marcellus&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-
-  <title>Anshul of AI • Grandmaster Witcher Portfolio</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="preload" href="main.dart.js" as="script">
+  <meta property="og:image" content="/portfolio-card.png">
+  <meta property="og:image:alt" content="Anshul Arohi, AI/ML Engineer and Python Developer">
+  <meta name="twitter:card" content="summary_large_image">
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "Person",
+      "name": "Anshul Arohi",
+      "alternateName": "Anshul of AI",
+      "jobTitle": "AI/ML Engineer",
+      "knowsAbout": ["Machine learning", "Python", "Django", "FastAPI", "Flutter"],
+      "sameAs": ["https://github.com/Anshul-3107", "https://www.linkedin.com/in/anshularohi/"]
+    }
+  </script>
+  <title>Anshul Arohi | AI/ML Engineer</title>
   <link rel="icon" type="image/png" href="favicon.png"/>
 
   <style>
@@ -28,11 +39,10 @@
       padding: 0;
       overflow: hidden;
       font-family: 'Cinzel', serif;
-      user-select: none;
-      -webkit-user-select: none;
     }
 
     #loading-container {
+      text-align: center;
       position: fixed;
       top: 0;
       left: 0;
@@ -44,7 +54,7 @@
       align-items: center;
       background: radial-gradient(circle at center, #1b1c22 0%, #0d0e11 75%);
       z-index: 9999;
-      transition: opacity 0.8s ease-out;
+      transition: opacity 0.2s ease-out;
     }
 
     .medallion-pulse {
@@ -72,6 +82,10 @@
       text-transform: uppercase;
     }
 
+    .medallion-pulse { border: 1px solid #785932; border-radius: 50%; padding: 20px; }
+    #loading-container::before { content: "✧  ◆  ✧"; color: #d9b874; letter-spacing: 8px; margin-bottom: 20px; }
+    .orbit { transform-origin: center; animation: orbit 2.4s linear infinite; }
+    @keyframes orbit { to { transform: rotate(360deg); } }
     .load-bar {
       width: 180px;
       height: 2px;
@@ -100,6 +114,12 @@
       0% { left: -40%; }
       100% { left: 100%; }
     }
+    #loading-container { overflow: auto; justify-content: safe center; }
+    #loading-container a { color: #efca82; display: inline-block; padding: 14px; }
+    #loading-container p { font: 16px/1.5 system-ui; color: #ede4d0; max-width: 38em; margin: 10px 18px; }
+    @media (prefers-reduced-motion: reduce) {
+      #loading-container, #loading-container * { animation: none; transition: none; }
+    }
   </style>
 
   <!-- Self-contained Web Audio Synthesizer for Witcher Sound Effects -->
@@ -127,7 +147,7 @@
           ambientAudio.src = ambientTracks[currentTrackIndex];
           betweenTracks = false;
           syncMusic();
-        }, 800);
+        }, 200);
       }
 
       function getAudioContext() {
@@ -312,10 +332,6 @@
         // 1. Download Resume
         triggerDownload('Anshul_Arohi_Resume.pdf', 'Anshul_Arohi_Resume.pdf');
 
-        // 2. Download AWS Certified ML Engineer Certificate
-        setTimeout(function() {
-          triggerDownload('AWS_Certified_Machine_Learning_Engineer_Associate.pdf', 'AWS_Certified_Machine_Learning_Engineer_Associate.pdf');
-        }, 220);
       };
 
       window.toggleWitcherFullscreen = function() {
@@ -343,10 +359,12 @@
       window.hideWitcherLoader = function() {
         const loader = document.getElementById('loading-container');
         if (loader) {
+          loader.inert = true;
+          loader.style.pointerEvents = 'none';
           loader.style.opacity = '0';
           setTimeout(() => {
             loader.style.display = 'none';
-          }, 800);
+          }, 200);
         }
       };
     })();
@@ -355,6 +373,7 @@
 <body>
   <div id="loading-container">
     <svg class="medallion-pulse" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <circle class="orbit" cx="50" cy="50" r="49" stroke="#e8cd91" stroke-width="1" stroke-dasharray="48 12 4 6 4 234" />
       <!-- Witcher Wolf Medallion stylized vector -->
       <polygon points="50,5 65,30 85,25 75,50 90,65 70,75 50,95 30,75 10,65 25,50 15,25 35,30" stroke="#c5a059" stroke-width="2.5" fill="rgba(197, 160, 89, 0.1)"/>
       <polygon points="50,22 60,38 72,45 62,60 50,78 38,60 28,45 40,38" stroke="#c5a059" stroke-width="1.8" fill="rgba(13, 14, 17, 0.9)"/>
@@ -362,9 +381,15 @@
       <circle cx="58" cy="48" r="3" fill="#e5b869"/>
       <polygon points="50,52 46,62 54,62" fill="#c5a059"/>
     </svg>
-    <div class="witcher-logo-title">ANSHUL OF AI</div>
-    <div class="witcher-logo-subtitle">Grandmaster of the Neural School</div>
-    <div class="load-bar">
+    <h1 class="witcher-logo-title">Anshul Arohi</h1>
+    <p>AI/ML Engineer &amp; Python Developer<br>FraudLens • Leaf Compass • WeatherWise • InfraIntel</p>
+    <nav aria-label="Quick links">
+      <a href="Anshul_Arohi_Resume.pdf" download>Resume</a>
+      <a href="https://github.com/Anshul-3107?tab=repositories">Projects</a>
+      <a href="mailto:anshularohi31072004@gmail.com">Contact</a>
+    </nav>
+    <p role="status">Preparing the chronicles…</p>
+    <div class="load-bar" role="progressbar" aria-label="Loading portfolio">
       <div class="load-progress"></div>
     </div>
   </div>

@@ -1,4 +1,7 @@
+import 'book/engraving.dart';
+
 import 'package:flutter/material.dart';
+
 import '../core/audio/witcher_audio.dart';
 import '../core/theme/witcher_colors.dart';
 import '../core/theme/witcher_typography.dart';
@@ -89,7 +92,7 @@ class DandelionChatWidgetState extends State<DandelionChatWidget> {
 
     final reply = await DandelionService.sendMessage(
       message: trimmed,
-      history: _messages,
+      history: _messages.sublist(0, _messages.length - 1),
     );
 
     if (mounted) {
@@ -108,75 +111,22 @@ class DandelionChatWidgetState extends State<DandelionChatWidget> {
     final isMobile = screenWidth < 600;
 
     return Positioned(
-      bottom: isMobile ? 16 : 36,
-      right: isMobile ? 12 : 24,
+      bottom: isMobile ? (_isOpen ? 0 : 12) : 36,
+      right: isMobile ? (_isOpen ? 0 : 12) : 24,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.end,
         mainAxisSize: MainAxisSize.min,
         children: [
-          if (_isOpen) _buildChatWindow(context),
-          if (_isOpen) const SizedBox(height: 10),
-          _buildFloatingButton(isMobile),
+          AnimatedSize(
+            duration: MediaQuery.disableAnimationsOf(context)
+                ? Duration.zero
+                : const Duration(milliseconds: 260),
+            alignment: Alignment.bottomRight,
+            child: _isOpen
+                ? _buildChatWindow(context)
+                : const SizedBox.shrink(),
+          ),
         ],
-      ),
-    );
-  }
-
-  Widget _buildFloatingButton(bool isMobile) {
-    return MouseRegion(
-      cursor: SystemMouseCursors.click,
-      onEnter: (_) => WitcherAudio.hover(),
-      child: GestureDetector(
-        onTap: _toggleChat,
-        child: Container(
-          padding: EdgeInsets.symmetric(
-            horizontal: isMobile ? 11 : 16,
-            vertical: isMobile ? 7 : 10,
-          ),
-          decoration: BoxDecoration(
-            color: const Color(0xFF14171E),
-            border: Border.all(color: WitcherColors.goldBright, width: 1.5),
-            borderRadius: BorderRadius.circular(4),
-            boxShadow: [
-              BoxShadow(
-                color: WitcherColors.gold.withValues(alpha: 0.35),
-                blurRadius: 12,
-                spreadRadius: 1,
-              ),
-            ],
-          ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Container(
-                width: isMobile ? 24 : 28,
-                height: isMobile ? 24 : 28,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: WitcherColors.gold.withValues(alpha: 0.2),
-                  border: Border.all(color: WitcherColors.goldBright),
-                ),
-                child: Icon(
-                  Icons.history_edu_rounded,
-                  color: WitcherColors.goldBright,
-                  size: isMobile ? 13 : 16,
-                ),
-              ),
-              const SizedBox(width: 8),
-              Text(
-                _isOpen
-                    ? (isMobile ? "CLOSE" : "CLOSE SCRIBE")
-                    : (isMobile ? "DANDELION" : "CONSULT DANDELION"),
-                style: WitcherTypography.tagText.copyWith(
-                  color: WitcherColors.goldBright,
-                  fontSize: isMobile ? 10.5 : 12,
-                  fontWeight: FontWeight.w800,
-                  letterSpacing: isMobile ? 1.0 : 1.4,
-                ),
-              ),
-            ],
-          ),
-        ),
       ),
     );
   }
@@ -186,8 +136,15 @@ class DandelionChatWidgetState extends State<DandelionChatWidget> {
     final screenWidth = media.size.width;
     final screenHeight = media.size.height;
     final isMobile = screenWidth < 600;
-    final windowWidth = isMobile ? screenWidth - 24 : 420.0;
-    final windowHeight = isMobile ? (screenHeight * 0.70).clamp(320.0, 520.0) : 520.0;
+    final windowWidth = isMobile ? screenWidth - 4 : 420.0;
+    final available =
+        screenHeight - media.viewInsets.bottom - (isMobile ? 86 : 112);
+    final windowHeight = isMobile
+        ? (screenHeight - media.viewInsets.bottom - 4).clamp(
+            110.0,
+            screenHeight,
+          )
+        : available.clamp(110.0, 520.0);
 
     return WitcherCard(
       borderColor: WitcherColors.goldBright,
@@ -198,11 +155,21 @@ class DandelionChatWidgetState extends State<DandelionChatWidget> {
         height: windowHeight,
         child: Column(
           children: [
-            _buildWindowHeader(),
+            if (windowHeight >= 240)
+              _buildWindowHeader()
+            else
+              Align(
+                alignment: Alignment.centerRight,
+                child: IconButton(
+                  tooltip: "Close",
+                  onPressed: _toggleChat,
+                  icon: const Icon(Icons.close),
+                ),
+              ),
             const Divider(color: WitcherColors.borderDark, height: 1),
             Expanded(child: _buildMessagesList()),
             if (_isLoading) _buildLoadingIndicator(),
-            _buildSuggestedPrompts(),
+            if (windowHeight >= 340) _buildSuggestedPrompts(),
             const Divider(color: WitcherColors.borderDark, height: 1),
             _buildInputRow(),
           ],
@@ -214,16 +181,17 @@ class DandelionChatWidgetState extends State<DandelionChatWidget> {
   Widget _buildWindowHeader() {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-      color: const Color(0xFF101217),
+      color: const Color(0xFF351a14),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
           Row(
             children: [
-              const Icon(
-                Icons.auto_stories_rounded,
-                color: WitcherColors.goldBright,
-                size: 18,
+              const ClipOval(
+                child: SizedBox.square(
+                  dimension: 42,
+                  child: Engraving(6, size: 42),
+                ),
               ),
               const SizedBox(width: 10),
               Column(
@@ -240,7 +208,7 @@ class DandelionChatWidgetState extends State<DandelionChatWidget> {
                     ),
                   ),
                   Text(
-                    "MASTER SCRIBE & CHRONICLER",
+                    "PORTFOLIO GUIDE",
                     style: WitcherTypography.metricLabel.copyWith(
                       color: WitcherColors.textMuted,
                       fontSize: 8.5,
@@ -252,7 +220,7 @@ class DandelionChatWidgetState extends State<DandelionChatWidget> {
           ),
           MouseRegion(
             cursor: SystemMouseCursors.click,
-            child: GestureDetector(
+            child: InkWell(
               onTap: _toggleChat,
               child: const Icon(
                 Icons.close_rounded,
@@ -280,8 +248,9 @@ class DandelionChatWidgetState extends State<DandelionChatWidget> {
           padding: const EdgeInsets.only(bottom: 12),
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisAlignment:
-                isDandelion ? MainAxisAlignment.start : MainAxisAlignment.end,
+            mainAxisAlignment: isDandelion
+                ? MainAxisAlignment.start
+                : MainAxisAlignment.end,
             children: [
               if (isDandelion) ...[
                 Container(
@@ -290,7 +259,10 @@ class DandelionChatWidgetState extends State<DandelionChatWidget> {
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
                     color: WitcherColors.gold.withValues(alpha: 0.2),
-                    border: Border.all(color: WitcherColors.goldBright, width: 1),
+                    border: Border.all(
+                      color: WitcherColors.goldBright,
+                      width: 1,
+                    ),
                   ),
                   child: const Icon(
                     Icons.history_edu_rounded,
@@ -305,8 +277,8 @@ class DandelionChatWidgetState extends State<DandelionChatWidget> {
                   padding: const EdgeInsets.all(12),
                   decoration: BoxDecoration(
                     color: isDandelion
-                        ? const Color(0xFF1E222B)
-                        : const Color(0xFF14171E),
+                        ? const Color(0xffebd4a4)
+                        : const Color(0xFF321e14),
                     border: Border.all(
                       color: isDandelion
                           ? WitcherColors.goldMuted.withValues(alpha: 0.7)
@@ -318,9 +290,10 @@ class DandelionChatWidgetState extends State<DandelionChatWidget> {
                     message.text,
                     style: WitcherTypography.bodyMedium.copyWith(
                       color: isDandelion
-                          ? WitcherColors.textParchmentLight
+                          ? WitcherColors.inkPrimary
                           : WitcherColors.textParchment,
-                      fontSize: 12.5,
+                      fontFamily: "Garamond",
+                      fontSize: 17,
                       height: 1.5,
                     ),
                   ),
@@ -351,7 +324,7 @@ class DandelionChatWidgetState extends State<DandelionChatWidget> {
           ),
           const SizedBox(width: 8),
           Text(
-            "Dandelion is tuning his lute...",
+            "Writing a reply…",
             style: WitcherTypography.bodySmall.copyWith(
               color: WitcherColors.goldMuted,
               fontStyle: FontStyle.italic,
@@ -366,7 +339,7 @@ class DandelionChatWidgetState extends State<DandelionChatWidget> {
   Widget _buildSuggestedPrompts() {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-      color: const Color(0xFF101217),
+      color: const Color(0xFF351a14),
       child: SingleChildScrollView(
         scrollDirection: Axis.horizontal,
         physics: const BouncingScrollPhysics(),
@@ -376,11 +349,13 @@ class DandelionChatWidgetState extends State<DandelionChatWidget> {
               padding: const EdgeInsets.only(right: 6),
               child: MouseRegion(
                 cursor: SystemMouseCursors.click,
-                child: GestureDetector(
+                child: InkWell(
                   onTap: () => _handleSubmitted(prompt),
                   child: Container(
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 8,
+                      vertical: 4,
+                    ),
                     decoration: BoxDecoration(
                       color: const Color(0xFF1A1D24),
                       border: Border.all(
@@ -408,11 +383,18 @@ class DandelionChatWidgetState extends State<DandelionChatWidget> {
   Widget _buildInputRow() {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-      color: const Color(0xFF14171E),
+      color: const Color(0xFF321e14),
       child: Row(
         children: [
           Expanded(
             child: TextField(
+              maxLength: 1500,
+              buildCounter: (
+                context, {
+                required currentLength,
+                required isFocused,
+                required maxLength,
+              }) => null,
               controller: _textController,
               style: WitcherTypography.bodyMedium.copyWith(
                 color: WitcherColors.textParchmentLight,
@@ -433,7 +415,7 @@ class DandelionChatWidgetState extends State<DandelionChatWidget> {
           const SizedBox(width: 8),
           MouseRegion(
             cursor: SystemMouseCursors.click,
-            child: GestureDetector(
+            child: InkWell(
               onTap: () => _handleSubmitted(_textController.text),
               child: Container(
                 padding: const EdgeInsets.all(8),

@@ -1,7 +1,7 @@
 from rest_framework.views import APIView
 from rest_framework.response import Response
 from rest_framework import status
-from .serializers import ChatRequestSerializer, ChatResponseSerializer
+from .serializers import ChatRequestSerializer
 from .services import GeminiDandelionService
 from .leetcode_service import LeetCodeService
 
@@ -17,6 +17,8 @@ class DandelionChatAPIView(APIView):
         ]
     }
     """
+    throttle_scope = 'chat'
+
     def post(self, request, *args, **kwargs):
         serializer = ChatRequestSerializer(data=request.data)
         if not serializer.is_valid():
@@ -43,6 +45,8 @@ class LeetCodeStatsAPIView(APIView):
     GET /api/leetcode/
     Returns live or cached LeetCode combat telemetry for anshularohi without CORS blocks.
     """
+    throttle_scope = 'stats'
+
     def get(self, request, *args, **kwargs):
         stats = LeetCodeService.get_stats()
         return Response(stats, status=status.HTTP_200_OK)

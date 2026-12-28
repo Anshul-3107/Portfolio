@@ -1,3 +1,7 @@
+import 'dart:math' as math;
+
+import '../engraving.dart';
+
 import 'package:flutter/material.dart';
 
 import '../../../core/audio/witcher_audio.dart';
@@ -5,7 +9,7 @@ import '../../../core/constants/resume_data.dart';
 import '../../../core/theme/witcher_colors.dart';
 import '../../../core/theme/witcher_typography.dart';
 import '../../../models/portfolio_models.dart';
-import '../../tier_badge.dart';
+
 import '../witcher_book_theme.dart';
 import '../witcher_parchment_page.dart';
 
@@ -26,9 +30,27 @@ class SignsSpread extends StatefulWidget {
 }
 
 class _SignsSpreadState extends State<SignsSpread> {
+  final _details = GlobalKey();
+  void _showDetails() {
+    if (widget.isDesktop) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final target = _details.currentContext;
+      if (target != null) {
+        Scrollable.ensureVisible(
+          target,
+          duration: MediaQuery.disableAnimationsOf(target)
+              ? Duration.zero
+              : const Duration(milliseconds: 250),
+        );
+      }
+    });
+  }
+
+  bool listMode = false;
   int _selectedSignIndex = 0;
 
   void _selectSign(int index) {
+    _showDetails();
     WitcherAudio.sign();
     setState(() => _selectedSignIndex = index);
   }
@@ -46,11 +68,9 @@ class _SignsSpreadState extends State<SignsSpread> {
           Expanded(
             child: WitcherParchmentPage(
               isLeftPage: true,
-              chapterHeader: "CHAPTER III • SIGNS & ARSENAL",
-              folioNumber: "FOLIO V • THE SIX SIGILS",
+              chapterHeader: "Tools of my trade",
+              folioNumber: "Page 5",
               onTurnPage: widget.onTurnPrevious,
-              turnPageLabel: "⮜ CONTRACTS",
-              isTurnBackwards: true,
               child: SingleChildScrollView(
                 physics: const BouncingScrollPhysics(),
                 padding: const EdgeInsets.symmetric(
@@ -66,10 +86,9 @@ class _SignsSpreadState extends State<SignsSpread> {
           Expanded(
             child: WitcherParchmentPage(
               isRightPage: true,
-              chapterHeader: "CHAPTER III • COMBAT CODEX",
-              folioNumber: "FOLIO VI • WEAPONS OF THE NEURAL SCHOOL",
+              chapterHeader: "Notes on my craft",
+              folioNumber: "Page 6",
               onTurnPage: widget.onTurnNext,
-              turnPageLabel: "NOTICE BOARD ⮞",
               child: SingleChildScrollView(
                 physics: const BouncingScrollPhysics(),
                 padding: const EdgeInsets.symmetric(
@@ -85,10 +104,9 @@ class _SignsSpreadState extends State<SignsSpread> {
     } else {
       // Mobile Single Page Spread
       return WitcherParchmentPage(
-        chapterHeader: "CHAPTER III • SIGNS & ARSENAL",
-        folioNumber: "FOLIO V • COMBAT CODEX",
+        chapterHeader: "Tools of my trade",
+        folioNumber: "Page 5",
         onTurnPage: widget.onTurnNext,
-        turnPageLabel: "NOTICE BOARD ⮞",
         child: SingleChildScrollView(
           physics: const BouncingScrollPhysics(),
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
@@ -98,7 +116,10 @@ class _SignsSpreadState extends State<SignsSpread> {
               const SizedBox(height: 18),
               WitcherBookTheme.buildOrnamentalDivider(symbol: '⚔', height: 20),
               const SizedBox(height: 18),
-              _buildSignShowcaseLeaf(selectedSign),
+              KeyedSubtree(
+                key: _details,
+                child: _buildSignShowcaseLeaf(selectedSign),
+              ),
             ],
           ),
         ),
@@ -115,28 +136,123 @@ class _SignsSpreadState extends State<SignsSpread> {
         const SizedBox(height: 8),
         WitcherBookTheme.passage(
           Text(
-            "Select a Witcher sign to unveil its technical mastery, combat proficiencies, and armor tier hierarchy.",
+            "Choose a sign to see the tools and projects behind each skill.",
             style: WitcherTypography.parchmentBody.copyWith(
-              fontSize: 12.5,
+              fontSize: 14,
               color: WitcherColors.inkMuted,
             ),
           ),
         ),
         const SizedBox(height: 14),
 
-        // Grid / List of Signs
-        ...List.generate(signs.length, (index) {
-          final sign = signs[index];
-          final isSelected = _selectedSignIndex == index;
-          return Padding(
-            padding: const EdgeInsets.only(bottom: 8),
-            child: _SignCard(
-              sign: sign,
-              isSelected: isSelected,
-              onTap: () => _selectSign(index),
+        if (widget.isDesktop)
+          Center(
+            child: TextButton.icon(
+              style: TextButton.styleFrom(
+                foregroundColor: WitcherColors.inkCrimson,
+              ),
+              icon: Icon(listMode ? Icons.radar : Icons.list),
+              label: Text(listMode ? 'Rune wheel' : 'List view'),
+              onPressed: () => setState(() => listMode = !listMode),
             ),
-          );
-        }),
+          ),
+        if (widget.isDesktop && !listMode)
+          Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 440),
+              child: AspectRatio(
+                aspectRatio: 1,
+                child: LayoutBuilder(
+                  builder: (context, c) {
+                    final r = c.maxWidth * .36;
+                    return Stack(
+                      alignment: Alignment.center,
+                      children: [
+                        for (final k in [1.0, .95, .56])
+                          Container(
+                            width: 2 * r * k,
+                            height: 2 * r * k,
+                            decoration: BoxDecoration(
+                              shape: BoxShape.circle,
+                              border: Border.all(color: WitcherColors.inkGold),
+                            ),
+                          ),
+                        Engraving(7, size: r * .85),
+                        for (int i = 0; i < 6; i++)
+                          Transform.translate(
+                            offset: Offset(
+                              math.sin(i * math.pi / 3) * r,
+                              -math.cos(i * math.pi / 3) * r,
+                            ),
+                            child: Semantics(
+                              selected: _selectedSignIndex == i,
+                              child: Tooltip(
+                                message: signs[i].domainName,
+                                child: AnimatedContainer(
+                                  duration: const Duration(milliseconds: 220),
+                                  width: r * .7,
+                                  height: r * .7,
+                                  decoration: BoxDecoration(
+                                    shape: BoxShape.circle,
+                                    color: const Color(0xff301910),
+                                    border: Border.all(
+                                      color: WitcherColors.inkGold,
+                                      width: 2,
+                                    ),
+                                    boxShadow: [
+                                      if (i == _selectedSignIndex)
+                                        BoxShadow(
+                                          color: signs[i].signColor,
+                                          blurRadius: 16,
+                                          spreadRadius: 4,
+                                        ),
+                                    ],
+                                  ),
+                                  child: TextButton(
+                                    onPressed: () => _selectSign(i),
+                                    child: FittedBox(
+                                      child: Column(
+                                        mainAxisSize: MainAxisSize.min,
+                                        children: [
+                                          Icon(
+                                            signs[i].icon,
+                                            color: signs[i].signColor,
+                                          ),
+                                          Text(
+                                            signs[i].signName,
+                                            style: const TextStyle(
+                                              color: Color(0xffffe1ad),
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
+                      ],
+                    );
+                  },
+                ),
+              ),
+            ),
+          )
+        else
+          // Grid / List of Signs
+          ...List.generate(signs.length, (index) {
+            final sign = signs[index];
+            final isSelected = _selectedSignIndex == index;
+            return Padding(
+              padding: const EdgeInsets.only(bottom: 8),
+              child: _SignCard(
+                sign: sign,
+                isSelected: isSelected,
+                onTap: () => _selectSign(index),
+              ),
+            );
+          }),
       ],
     );
   }
@@ -204,9 +320,19 @@ class _SignsSpreadState extends State<SignsSpread> {
         ),
         const SizedBox(height: 16),
 
+        Text(switch (sign.signName) {
+          'Igni' =>
+            'FraudLens pairs supervised classification with anomaly detection.',
+          'Axii' => 'Leaf Compass serves image predictions through FastAPI. FraudLens stores transaction data in PostgreSQL.',
+          'Aard' => 'Flutter powers the FraudLens alert views and the Leaf Compass camera workflow.',
+          'Quen' => 'Docker packages Leaf Compass. AWS Certified Machine Learning Engineer – Associate.',
+          'Alchemy' => 'WeatherWise uses 1,013,304 records for regression and classification.',
+          _ => 'FraudLens uses Python for model scoring and Django REST for transaction ingestion.',
+        }, style: WitcherTypography.parchmentBody),
+        const SizedBox(height: 16),
         // Inscribed Weapons & Proficiencies
         Text(
-          "ARSENAL & PROFICIENCY CODEX",
+          "TOOLS & TECHNIQUES",
           style: WitcherTypography.parchmentFolio.copyWith(
             color: WitcherColors.inkGold,
             fontWeight: FontWeight.w800,
@@ -215,10 +341,6 @@ class _SignsSpreadState extends State<SignsSpread> {
         const SizedBox(height: 8),
 
         ...sign.skills.map((skill) {
-          final double proficiency = skill.tier == ArmorTier.grandmaster
-              ? 0.96
-              : (skill.tier == ArmorTier.mastercrafted ? 0.88 : 0.78);
-
           return Container(
             margin: const EdgeInsets.only(bottom: 8),
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
@@ -226,92 +348,27 @@ class _SignsSpreadState extends State<SignsSpread> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Text(
-                      skill.name,
-                      style: WitcherTypography.parchmentBody.copyWith(
-                        fontWeight: FontWeight.w700,
-                        fontSize: 12.5,
-                        color: WitcherColors.inkPrimary,
-                      ),
-                    ),
-                    TierBadge(tier: skill.tier, compact: true),
-                  ],
+                Text(
+                  skill.name,
+                  style: WitcherTypography.parchmentBody.copyWith(
+                    fontWeight: FontWeight.bold,
+                  ),
                 ),
                 if (skill.note != null) ...[
                   const SizedBox(height: 2),
                   Text(
                     skill.note!,
                     style: WitcherTypography.parchmentBody.copyWith(
-                      fontSize: 10.5,
+                      fontSize: 14,
                       color: WitcherColors.inkMuted,
                     ),
                   ),
                 ],
-                const SizedBox(height: 5),
-                Container(
-                  height: 6,
-                  decoration: BoxDecoration(
-                    color: const Color(0xFFC4B28B),
-                    borderRadius: BorderRadius.circular(1.5),
-                    border: Border.all(
-                      color: const Color(0xFFA6936C),
-                      width: 0.8,
-                    ),
-                  ),
-                  child: FractionallySizedBox(
-                    alignment: Alignment.centerLeft,
-                    widthFactor: proficiency,
-                    child: Container(
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(1.5),
-                        color: sign.signColor,
-                      ),
-                    ),
-                  ),
-                ),
               ],
             ),
           );
         }),
         const SizedBox(height: 16),
-
-        // Armor Tier Hierarchy Legend
-        Text(
-          "ARMOR MASTERY HIERARCHY",
-          style: WitcherTypography.parchmentFolio.copyWith(
-            color: WitcherColors.inkGold,
-            fontWeight: FontWeight.w800,
-          ),
-        ),
-        const SizedBox(height: 8),
-        Container(
-          padding: const EdgeInsets.all(10),
-          decoration: WitcherBookTheme.cardInsetDecoration(),
-          child: Column(
-            children: const [
-              _LegendRow(
-                "Grandmaster",
-                "Peak battle-tested production proficiency (95%+)",
-                WitcherColors.tierGrandmaster,
-              ),
-              SizedBox(height: 5),
-              _LegendRow(
-                "Mastercrafted",
-                "High advanced enterprise & architectural mastery (85%+)",
-                WitcherColors.tierMastercrafted,
-              ),
-              SizedBox(height: 5),
-              _LegendRow(
-                "Superior",
-                "Strong production competence & deep hands-on expertise (75%+)",
-                WitcherColors.tierSuperior,
-              ),
-            ],
-          ),
-        ),
       ],
     );
   }
@@ -347,7 +404,7 @@ class _SignCardState extends State<_SignCard> {
         WitcherAudio.hover();
       },
       onExit: (_) => setState(() => _isHovered = false),
-      child: GestureDetector(
+      child: InkWell(
         onTap: widget.onTap,
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 180),
@@ -407,49 +464,6 @@ class _SignCardState extends State<_SignCard> {
           ),
         ),
       ),
-    );
-  }
-}
-
-class _LegendRow extends StatelessWidget {
-  final String tier;
-  final String desc;
-  final Color color;
-
-  const _LegendRow(this.tier, this.desc, this.color);
-
-  @override
-  Widget build(BuildContext context) {
-    return Row(
-      children: [
-        Container(
-          width: 8,
-          height: 8,
-          decoration: BoxDecoration(shape: BoxShape.circle, color: color),
-        ),
-        const SizedBox(width: 8),
-        Text(
-          tier.toUpperCase(),
-          style: TextStyle(
-            fontFamily: 'Cinzel',
-            fontSize: 10,
-            fontWeight: FontWeight.w700,
-            color: WitcherColors.inkPrimary,
-          ),
-        ),
-        const SizedBox(width: 6),
-        Expanded(
-          child: Text(
-            desc,
-            style: WitcherTypography.parchmentBody.copyWith(
-              fontSize: 10.5,
-              color: WitcherColors.inkMuted,
-            ),
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-          ),
-        ),
-      ],
     );
   }
 }

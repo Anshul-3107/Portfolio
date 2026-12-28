@@ -56,7 +56,7 @@ class GeminiDandelionService:
         if not api_key:
             return cls._offline_fallback(user_message)
 
-        url = f"https://generativelanguage.googleapis.com/v1beta/models/{settings.GEMINI_MODEL}:generateContent?key={api_key}"
+        url = f"https://generativelanguage.googleapis.com/v1beta/models/{settings.GEMINI_MODEL}:generateContent"
 
         # Construct conversation contents for Gemini
         contents = []
@@ -88,7 +88,7 @@ class GeminiDandelionService:
         try:
             response = requests.post(
                 url,
-                headers={"Content-Type": "application/json"},
+                headers={"Content-Type": "application/json", "x-goog-api-key": api_key},
                 json=payload,
                 timeout=12
             )
@@ -101,11 +101,11 @@ class GeminiDandelionService:
                     if parts:
                         return parts[0].get("text", "").strip()
 
-            logger.warning(f"Gemini API returned status {response.status_code}: {response.text}")
+            logger.warning(f"Gemini API returned status {response.status_code}")
             return cls._offline_fallback(user_message)
 
-        except Exception as e:
-            logger.error(f"Error querying Gemini API: {e}")
+        except Exception:
+            logger.error("Gemini request failed")
             return cls._offline_fallback(user_message)
 
     @classmethod

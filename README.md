@@ -89,7 +89,7 @@ Rather than a generic modern developer portfolio, this project reconstructs an a
 > **Armor Tier: Grandmaster** • *Status: Completed*
 
 * **The Hunt:** Engineered an end-to-end anomaly detection and mitigation platform to hunt evasive financial fraud hiding across millions of transaction streams.
-* **The Alchemy:** Hybrid ensemble combining **XGBoost** with **Isolation Forest** algorithms, achieving an extraordinary test **PR-AUC of 0.8589** and **ROC-AUC of 0.9971**.
+* **The Alchemy:** Hybrid ensemble combining **XGBoost** with **Isolation Forest** algorithms, achieving an test **PR-AUC of 0.8589** and **ROC-AUC of 0.9971**.
 * **The Armory:** Django REST Framework API with PostgreSQL, real-time transaction ingestion, investigator alerting, and a companion Flutter mobile HUD.
 * **Arsenal:** `Python` • `XGBoost` • `Isolation Forest` • `Scikit-learn` • `Django REST` • `PostgreSQL` • `Flutter`
 
@@ -187,7 +187,7 @@ flowchart TD
 ```
   [ Q / ← ] Previous Chapter        [ E / → ] Next Chapter
   [ ⛶ WINDOW ] Toggle Fullscreen    [ 🕪 SOUND ] Mute / Unmute
-  [ 📜 DOSSIER ] Download Credentials [ 🪶 DANDELION ] Summon AI Scribe
+  [ 📜 RESUME ] Download Resume [ 🪶 DANDELION ] Summon AI Scribe
 ```
 
 | Action | Control | Audio Response |
@@ -196,7 +196,7 @@ flowchart TD
 | **Next Chapter** | <kbd>E</kbd> or <kbd>→</kbd> | Soft parchment page-turn rustle & low air sweep |
 | **Toggle Fullscreen** | Click `[ WINDOW / FULL ]` | Silent browser fullscreen toggle |
 | **Ambient Music** | Click `[ SOUND / MUTED ]` | Smooth 1.5s fade-in / fade-out of Kaer Morhen |
-| **Imperial Dossier** | Click `[ DOSSIER ]` | Direct download of Resume PDF & AWS Certificate PDF |
+| **Imperial Dossier** | Click `[ RESUME ]` | Download the resume. Open the AWS certificate from Glossary. |
 | **Summon Dandelion** | Click Bard Medallion | Opens ancient parchment AI dialogue parchment |
 
 ---
@@ -229,7 +229,6 @@ portfolio/
 │   ├── models/portfolio_models.dart     # Data classes for contracts, badges, signs & armor tiers
 │   ├── screens/
 │   │   ├── witcher_hud_scaffold.dart    # Codex frame controller, audio sync & keyboard listeners
-│   │   └── tabs/                        # Legacy tab structures
 │   ├── services/
 │   │   ├── dandelion_service.dart       # Gemini chatbot HTTP service & offline fallback
 │   │   └── leetcode_service.dart        # LeetCode stats fetching & telemetry caching
@@ -247,7 +246,6 @@ portfolio/
 │       │       └── glossary_spread.dart         # Academic chronicle & AWS accreditation
 │       ├── dandelion_chat_dialog.dart   # Ancient parchment AI bard dialogue window
 │       ├── leetcode_telemetry_card.dart # Ancient manuscript LeetCode statistics plate
-│       ├── stat_bar.dart                # Health / stamina combat gauges
 │       └── tier_badge.dart              # Illuminated manuscript wax seal badges
 │
 ├── web/                                 # Web platform assets
@@ -294,7 +292,6 @@ python -m venv venv
 pip install -r requirements.txt
 
 # 4. Create .env configuration
-echo "DJANGO_SECRET_KEY=witcher-secret-key-3107" >> .env
 echo "DEBUG=True" >> .env
 echo "GEMINI_API_KEY=your-gemini-api-key-here" >> .env
 
@@ -315,7 +312,7 @@ cd ..
 flutter pub get
 
 # 3. Option A: Run directly in Chrome with live reload
-flutter run -d chrome
+flutter run -d chrome --web-port=8080
 
 # 4. Option B: Build optimized production release & serve
 flutter build web --release
@@ -353,3 +350,20 @@ Looking to enlist Anshul for an AI/ML engineering role, machine learning contrac
 *Licensed under the [MIT License](LICENSE). Inspired by CD PROJEKT RED's The Witcher 3: Wild Hunt.*
 
 </div>
+
+## Deployment and verification
+
+The app opens with Resume, Projects and Contact shortcuts. Projects and Contact open the book silently. Turn on sound from the book header. The case studies label future evaluation work separately from reported results.
+
+Vercel runs `bash build.sh` and publishes `build/web`. Build output stays out of Git. Set `SITE_URL` to the public HTTPS origin for a custom domain. The build also accepts Vercel's production domain. Set `BACKEND_BASE_URL` if the API moves.
+
+Configure Django in the server environment before deploying.
+
+- Set a private, stable `DJANGO_SECRET_KEY`. Generate one with `python -c "from django.core.management.utils import get_random_secret_key; print(get_random_secret_key())"`. Keep `DEBUG=false` in production.
+- Set `CORS_ALLOWED_ORIGINS` to the exact frontend origins, separated by commas, without trailing slashes. Production defaults to no cross-origin access. Local debug mode allows port 8080.
+- Set `DJANGO_ALLOWED_HOSTS` for custom API hostnames. The Railway public domain is included automatically. Set `GEMINI_API_KEY` for live chat.
+- The API limits each client to 10 chat requests and 60 stats requests per minute per process. Configure `TRUSTED_PROXY_COUNT` only for a known proxy chain that sanitizes forwarded headers. The default uses the direct peer address. Multiple workers require a shared cache for consistent limits.
+- For HTTPS behind a proxy, enable `TRUST_HTTPS_PROXY=true` only when the proxy overwrites `X-Forwarded-Proto` and the backend is reachable only through it. Verify HTTPS detection before enabling `SECURE_SSL_REDIRECT=true`. Once the site is HTTPS-only, start with `SECURE_HSTS_SECONDS=300`. Redirects and HSTS default to off to support edge-managed TLS.
+- Keep `.env` files out of the Docker build context. Supply production secrets at runtime.
+
+Run `flutter analyze` and `flutter test` at the repository root. In the backend directory run `python manage.py test chatbot` with local debug settings or a test secret.

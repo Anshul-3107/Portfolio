@@ -14,7 +14,7 @@ class AnshulPortfolioApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'Anshul of AI • Grandmaster Witcher Portfolio',
+      title: 'Anshul Arohi | AI/ML Engineer',
       debugShowCheckedModeBanner: false,
       theme: ThemeData(
         brightness: Brightness.dark,

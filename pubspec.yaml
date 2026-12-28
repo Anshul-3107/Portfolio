@@ -60,7 +60,19 @@ flutter:
   assets:
     - assets/book/
     - assets/fonts/OFL.txt
+    - assets/fonts/Caveat-OFL.txt
+    - assets/fonts/Cinzel-OFL.txt
+    - assets/fonts/EBGaramond-OFL.txt
   fonts:
+    - family: Caveat
+      fonts:
+        - asset: assets/fonts/Caveat.ttf
+    - family: Cinzel
+      fonts:
+        - asset: assets/fonts/Cinzel.ttf
+    - family: Garamond
+      fonts:
+        - asset: assets/fonts/EBGaramond.ttf
     - family: Merienda
       fonts:
         - asset: assets/fonts/Merienda.ttf

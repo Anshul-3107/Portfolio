@@ -3,22 +3,6 @@ import 'package:flutter/material.dart';
 import '../../core/theme/witcher_typography.dart';
 
 class WitcherBookTheme {
-  static BoxDecoration parchmentDecoration({
-    bool isLeftPage = false,
-    bool isRightPage = false,
-  }) {
-    // Keep the worn margins visible even on narrow or extra-wide pages.
-    final leaf = isLeftPage ? 'left' : (isRightPage ? 'right' : 'single');
-    return BoxDecoration(
-      color: const Color(0xFFDBC396),
-      image: DecorationImage(
-        image: AssetImage('assets/book/$leaf.webp'),
-        fit: BoxFit.fill,
-        opacity: 0.82,
-      ),
-    );
-  }
-
   static const fieldFill = Color(0xD9F7E6C3);
   static const tagFill = Color(0xBBDAC092);
 
@@ -35,13 +19,13 @@ class WitcherBookTheme {
         end: Alignment.bottomRight,
         colors: active
             ? const [Color(0xE6FFEDC6), Color(0xC9E6C58C)]
-            : const [Color(0xBEF9E8C4), Color(0xA6E6CA97)],
+            : const [Color(0x50F9E8C4), Color(0x30E6CA97)],
       ),
       borderRadius: BorderRadius.circular(3),
       border: Border.all(
         color: isSelected
             ? const Color(0xFF6B1914)
-            : (isHovered ? const Color(0xFF755B20) : const Color(0x996E4E27)),
+            : (isHovered ? const Color(0xFF755B20) : const Color(0x596E4E27)),
         width: active ? 1.4 : 1,
       ),
       boxShadow: [
@@ -57,7 +41,6 @@ class WitcherBookTheme {
   static Widget passage(Widget child) => Container(
     width: double.infinity,
     padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
-    decoration: cardInsetDecoration(),
     child: child,
   );
 

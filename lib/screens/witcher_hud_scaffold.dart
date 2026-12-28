@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+
 import '../core/audio/witcher_audio.dart';
 import '../widgets/book/spreads/character_spread.dart';
 import '../widgets/book/spreads/contracts_spread.dart';
@@ -22,9 +23,17 @@ class WitcherHudScaffold extends StatefulWidget {
 class _WitcherHudScaffoldState extends State<WitcherHudScaffold> {
   int _currentTabIndex = 0;
   bool _isFullscreen = false;
+  bool opening = false;
+  void enter() => setState(() {
+    _hasEntered = true;
+    opening =
+        !MediaQuery.disableAnimationsOf(context) &&
+        MediaQuery.sizeOf(context).width > 700;
+  });
   bool _hasEntered = false;
   final FocusNode _keyboardFocusNode = FocusNode();
-  final GlobalKey<DandelionChatWidgetState> _dandelionKey = GlobalKey<DandelionChatWidgetState>();
+  final GlobalKey<DandelionChatWidgetState> _dandelionKey =
+      GlobalKey<DandelionChatWidgetState>();
 
   final List<String> _tabTitles = [
     "Character",
@@ -38,6 +47,7 @@ class _WitcherHudScaffoldState extends State<WitcherHudScaffold> {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
       WitcherAudio.hideLoader();
       _keyboardFocusNode.requestFocus();
     });
@@ -108,15 +118,21 @@ class _WitcherHudScaffoldState extends State<WitcherHudScaffold> {
 
   @override
   Widget build(BuildContext context) {
+    final reduced = MediaQuery.disableAnimationsOf(context);
     return KeyboardListener(
       focusNode: _keyboardFocusNode,
       autofocus: true,
       onKeyEvent: (event) {
-        if (event is KeyDownEvent) {
+        if (event is KeyDownEvent && _keyboardFocusNode.hasPrimaryFocus) {
+          if (!_hasEntered &&
+              event.logicalKey != LogicalKeyboardKey.enter &&
+              event.logicalKey != LogicalKeyboardKey.space) {
+            return;
+          }
           if (!_hasEntered) {
             WitcherAudio.sword();
             WitcherAudio.startAmbient();
-            setState(() => _hasEntered = true);
+            enter();
             return;
           }
           if (event.logicalKey == LogicalKeyboardKey.keyE ||
@@ -129,21 +145,27 @@ class _WitcherHudScaffoldState extends State<WitcherHudScaffold> {
         }
       },
       child: Scaffold(
-        backgroundColor: const Color(0xFFB5A27A),
+        backgroundColor: const Color(0xFF0B0C0E),
         body: AnimatedSwitcher(
-          duration: const Duration(milliseconds: 650),
+          duration: reduced ? Duration.zero : const Duration(milliseconds: 300),
           transitionBuilder: (child, animation) {
             return FadeTransition(opacity: animation, child: child);
           },
           child: !_hasEntered
               ? WitcherTitleScreen(
                   key: const ValueKey('witcher_title_screen'),
-                  onEnter: () {
-                    setState(() => _hasEntered = true);
-                  },
+                  onOpenChapter: (index) => setState(() {
+                    if (WitcherAudio.isEnabled) WitcherAudio.toggleAudio();
+                    _hasEntered = true;
+                    _currentTabIndex = index;
+                  }),
+                  onEnter: enter,
                 )
               : EmberParticles(
                   key: const ValueKey('witcher_grimoire_main'),
+                  particleCount: MediaQuery.sizeOf(context).width < 600
+                      ? 12
+                      : 32,
                   child: Stack(
                     children: [
                       // The Antique Witcher Tome / Grimoire Frame
@@ -151,13 +173,15 @@ class _WitcherHudScaffoldState extends State<WitcherHudScaffold> {
                         child: WitcherBookFrame(
                           selectedIndex: _currentTabIndex,
                           onTabSelected: _onTabSelected,
-                          tabTitles: _tabTitles,
                           onOpenDandelion: () {
                             _dandelionKey.currentState?.openChat();
                           },
                           onToggleAudio: () {
                             setState(() {
                               WitcherAudio.toggleAudio();
+                              if (WitcherAudio.isEnabled) {
+                                WitcherAudio.startAmbient();
+                              }
                             });
                           },
                           isAudioEnabled: WitcherAudio.isEnabled,
@@ -174,13 +198,15 @@ class _WitcherHudScaffoldState extends State<WitcherHudScaffold> {
                             builder: (context, constraints) {
                               final isDesktop = constraints.maxWidth > 900;
 
-                              final pageContent = WitcherPageFlipTransition(
-                                currentIndex: _currentTabIndex,
-                                child: KeyedSubtree(
-                                  key: ValueKey<int>(_currentTabIndex),
-                                  child: _buildActiveSpread(isDesktop),
-                                ),
-                              );
+                              final pageContent = reduced
+                                  ? _buildActiveSpread(isDesktop)
+                                  : WitcherPageFlipTransition(
+                                      currentIndex: _currentTabIndex,
+                                      child: KeyedSubtree(
+                                        key: ValueKey<int>(_currentTabIndex),
+                                        child: _buildActiveSpread(isDesktop),
+                                      ),
+                                    );
 
                               if (isDesktop) return pageContent;
 
@@ -202,8 +228,14 @@ class _WitcherHudScaffoldState extends State<WitcherHudScaffold> {
                         ),
                       ),
 
-                      // Floating Dandelion AI Chat Companion in bottom right
+                      // Opened from the handwritten index.
                       DandelionChatWidget(key: _dandelionKey),
+                      if (opening)
+                        Positioned.fill(
+                          child: OpeningBook(
+                            done: () => setState(() => opening = false),
+                          ),
+                        ),
                     ],
                   ),
                 ),

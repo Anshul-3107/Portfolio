@@ -37,15 +37,6 @@ class ResumeData {
       '"A Witcher’s silver blade strikes down anomalous beasts in the dark, '
       'just as a neural network unmasks fraud hidden within millions of transactions."';
 
-  // Combat Stats / Gauges
-  static const Map<String, double> attributes = {
-    "Model Precision & Recall": 0.96,
-    "Neural Architecture & Vision": 0.92,
-    "Backend & REST Scalability": 0.88,
-    "Cross-Platform Client (Flutter)": 0.90,
-    "Cloud & Container Warfare": 0.85,
-  };
-
   // Flagship Contracts (Projects)
   static final List<ContractModel> contracts = [
     const ContractModel(
@@ -57,12 +48,13 @@ class ResumeData {
       tier: ArmorTier.grandmaster,
       status: ContractStatus.completed,
       description:
-          "Hunted down subtle, evasive fraudulent transactions and erratic spending patterns hiding across massive financial streams through advanced hybrid ensemble models and real-time alert architectures.",
+          "FraudLens ranks simulated transactions for review. Isolation Forest flags unusual activity while XGBoost learns from labeled examples. The Flutter client surfaces alerts for investigation.",
       highlights: [
         "Architected an anomaly detection platform fusing XGBoost with Isolation Forest algorithms on simulated financial transaction datasets.",
         "Engineered robust Django REST APIs handling transaction ingestion, real-time model scoring, automated threat alerts, and investigator workflows with PostgreSQL persistence.",
         "Forged an interactive Flutter mobile client application offering real-time transaction telemetry, spending trends, and immediate fraud alert views.",
-        "Benchmarked model efficacy, achieving an extraordinary test PR-AUC of 0.8589 and ROC-AUC of 0.9971.",
+        "Test PR-AUC was 0.8589 and ROC-AUC was 0.9971. Precision and recall matter here because false alarms consume investigator time.",
+        "Next evaluation — compare precision at a fixed daily review capacity against XGBoost alone. Simulated results may change on live data.",
       ],
       combatMetrics: {
         "PR-AUC": "0.8589",
@@ -90,12 +82,13 @@ class ResumeData {
       tier: ArmorTier.grandmaster,
       status: ContractStatus.completed,
       description:
-          "Constructed an intelligent crop doctor and agricultural guidance engine to diagnose plant leaf pathogens early and prescribe optimal yield, crop choice, and fertilizer regimens to farmers.",
+          "Leaf Compass sends a leaf photo from Flutter to a PyTorch classifier behind FastAPI. Separate prediction pipelines support crop planning.",
       highlights: [
-        "Trained a high-accuracy custom Convolutional Neural Network (CNN) across the PlantVillage dataset, classifying 38 distinct plant disease categories.",
+        "Trained a custom Convolutional Neural Network (CNN) across the PlantVillage dataset, classifying 38 distinct plant disease categories.",
         "Formulated predictive machine learning pipelines delivering tailored crop yield forecasting, crop suitability recommendations, and fertilizer advisories.",
         "Built high-throughput FastAPI backend microservices and paired them with a responsive Flutter mobile interface for field image capture and immediate diagnostic feedback.",
-        "Containerized the end-to-end architecture using Docker for reproducible deployment.",
+        "Packaged the application with Docker for repeatable deployment.",
+        "Next evaluation — test on field photos from unseen farms. Compare per-class recall across lighting conditions and inspect confusion between similar leaf symptoms.",
       ],
       combatMetrics: {
         "Pathogen Classes": "38 Classes",
@@ -127,7 +120,7 @@ class ResumeData {
         "Architecting time-series telemetry pipelines to monitor infrastructure health, server loads, and network latency patterns in real time.",
         "Developing machine learning anomaly detection models to identify subtle infrastructure drifts, memory leaks, and CPU spikes.",
         "Designing modular FastAPI microservices backed by high-throughput PostgreSQL persistence and containerized Docker orchestrations.",
-        "Building automated alert routing and intelligent investigation summaries to streamline incident response workflows for DevOps teams.",
+        "Planned evaluation — replay incidents in time order and track warning time and false alerts per service per day. No production results yet.",
       ],
       combatMetrics: {
         "Phase": "Ongoing Development",
@@ -155,12 +148,12 @@ class ResumeData {
       tier: ArmorTier.grandmaster,
       status: ContractStatus.completed,
       description:
-          "Forged a predictive climate intelligence application pairing real-time atmospheric telemetry with an in-house Random Forest Machine Learning pipeline trained on over 1,000,000+ historical records spanning 28 diverse climate zones.",
+          "WeatherWise separates two questions across 28 climate zones. A regressor estimates temperature and a classifier predicts rain.",
       highlights: [
-        "Trained high-accuracy Random Forest regression and classification pipelines on 1,013,304 historical climate records to forecast 24-hour temperature (1.45°C MAE) and rain likelihood (84.70% accuracy).",
+        "Trained Random Forest regression and classification pipelines on 1,013,304 historical climate records to forecast 24-hour temperature (1.45°C MAE) and rain likelihood (84.70% accuracy).",
         "Engineered robust Django REST Framework endpoints delivering atmospheric forecasts, live AQI metrics (PM2.5, PM10, NO2, O3), and celestial solar/lunar telemetry.",
         "Crafted a responsive cross-platform Flutter client featuring adaptive themes, liquid micro-animations, and hyper-personalized lifestyle advisory alerts.",
-        "Engineered automated fallback heuristics ensuring uninterrupted offline performance under intermittent network connectivity.",
+        "Next evaluation — hold out later dates and compare temperature error with a persistence forecast. Check rainy-day recall because overall accuracy can hide missed storms.",
       ],
       combatMetrics: {
         "Dataset Trained": "1,013,304 Records",
@@ -192,13 +185,13 @@ class ResumeData {
       signColor: WitcherColors.signIgni,
       icon: Icons.local_fire_department_rounded,
       skills: [
-        SkillItem(name: "PyTorch", tier: ArmorTier.grandmaster, note: "Deep Learning & Tensors"),
-        SkillItem(name: "Scikit-learn", tier: ArmorTier.grandmaster, note: "Model Pipelines & Scoring"),
-        SkillItem(name: "XGBoost & Random Forest", tier: ArmorTier.grandmaster, note: "Gradient Boosting & Ensembles"),
-        SkillItem(name: "Isolation Forest", tier: ArmorTier.mastercrafted, note: "Unsupervised Anomaly Detection"),
-        SkillItem(name: "Custom CNNs & YOLO", tier: ArmorTier.mastercrafted, note: "Computer Vision & Detection"),
-        SkillItem(name: "NLP & LLMs", tier: ArmorTier.superior, note: "Language Models & Embeddings"),
-        SkillItem(name: "Hugging Face", tier: ArmorTier.superior, note: "Transformers & Model Hub"),
+        SkillItem(name: "PyTorch", note: "Deep Learning & Tensors"),
+        SkillItem(name: "Scikit-learn", note: "Model Pipelines & Scoring"),
+        SkillItem(name: "XGBoost & Random Forest", note: "Gradient Boosting & Ensembles"),
+        SkillItem(name: "Isolation Forest", note: "Unsupervised Anomaly Detection"),
+        SkillItem(name: "Custom CNNs & YOLO", note: "Computer Vision & Detection"),
+        SkillItem(name: "NLP & LLMs", note: "Language Models & Embeddings"),
+        SkillItem(name: "Hugging Face", note: "Transformers & Model Hub"),
       ],
     ),
     const SkillSignModel(
@@ -209,11 +202,11 @@ class ResumeData {
       signColor: WitcherColors.signAxii,
       icon: Icons.hub_rounded,
       skills: [
-        SkillItem(name: "FastAPI", tier: ArmorTier.grandmaster, note: "High-performance async APIs"),
-        SkillItem(name: "Django & DRF", tier: ArmorTier.grandmaster, note: "Full-scale REST frameworks"),
-        SkillItem(name: "REST APIs", tier: ArmorTier.mastercrafted, note: "API Architecture & Serialization"),
-        SkillItem(name: "PostgreSQL", tier: ArmorTier.mastercrafted, note: "Relational persistence & indexing"),
-        SkillItem(name: "SQLite", tier: ArmorTier.superior, note: "Embedded lightweight datastores"),
+        SkillItem(name: "FastAPI", note: "High-performance async APIs"),
+        SkillItem(name: "Django & DRF", note: "Full-scale REST frameworks"),
+        SkillItem(name: "REST APIs", note: "API Architecture & Serialization"),
+        SkillItem(name: "PostgreSQL", note: "Relational persistence & indexing"),
+        SkillItem(name: "SQLite", note: "Embedded lightweight datastores"),
       ],
     ),
     const SkillSignModel(
@@ -224,10 +217,10 @@ class ResumeData {
       signColor: WitcherColors.signAard,
       icon: Icons.devices_rounded,
       skills: [
-        SkillItem(name: "Flutter", tier: ArmorTier.grandmaster, note: "Cross-platform mobile & web"),
-        SkillItem(name: "Dart", tier: ArmorTier.grandmaster, note: "Client language & asynchronous streams"),
-        SkillItem(name: "UI / UX Design", tier: ArmorTier.mastercrafted, note: "Intuitive workflows & layouts"),
-        SkillItem(name: "State Management", tier: ArmorTier.mastercrafted, note: "Reactive data binding"),
+        SkillItem(name: "Flutter", note: "Cross-platform mobile & web"),
+        SkillItem(name: "Dart", note: "Client language & asynchronous streams"),
+        SkillItem(name: "UI / UX Design", note: "Intuitive workflows & layouts"),
+        SkillItem(name: "State Management", note: "Reactive data binding"),
       ],
     ),
     const SkillSignModel(
@@ -238,9 +231,9 @@ class ResumeData {
       signColor: WitcherColors.signQuen,
       icon: Icons.shield_rounded,
       skills: [
-        SkillItem(name: "AWS Certified ML Engineer", tier: ArmorTier.grandmaster, note: "Associate Certification"),
-        SkillItem(name: "Docker", tier: ArmorTier.mastercrafted, note: "Containerization & Multi-stage builds"),
-        SkillItem(name: "Git & GitHub", tier: ArmorTier.mastercrafted, note: "Version control & workflows"),
+        SkillItem(name: "AWS Certified ML Engineer", note: "Associate Certification"),
+        SkillItem(name: "Docker", note: "Containerization & Multi-stage builds"),
+        SkillItem(name: "Git & GitHub", note: "Version control & workflows"),
       ],
     ),
     const SkillSignModel(
@@ -251,9 +244,9 @@ class ResumeData {
       signColor: WitcherColors.signAlchemy,
       icon: Icons.science_rounded,
       skills: [
-        SkillItem(name: "Pandas", tier: ArmorTier.grandmaster, note: "Dataframe wrangling & reshaping"),
-        SkillItem(name: "NumPy", tier: ArmorTier.grandmaster, note: "Matrix operations & vectorization"),
-        SkillItem(name: "SQL", tier: ArmorTier.mastercrafted, note: "Complex queries, joins & aggregates"),
+        SkillItem(name: "Pandas", note: "Dataframe wrangling & reshaping"),
+        SkillItem(name: "NumPy", note: "Matrix operations & vectorization"),
+        SkillItem(name: "SQL", note: "Complex queries, joins & aggregates"),
       ],
     ),
     const SkillSignModel(
@@ -264,9 +257,9 @@ class ResumeData {
       signColor: WitcherColors.signYrden,
       icon: Icons.token_rounded,
       skills: [
-        SkillItem(name: "DBMS", tier: ArmorTier.mastercrafted, note: "Database management systems & ACID"),
-        SkillItem(name: "OOPs", tier: ArmorTier.mastercrafted, note: "Object-oriented design patterns"),
-        SkillItem(name: "Python", tier: ArmorTier.grandmaster, note: "Core systems & scripting"),
+        SkillItem(name: "DBMS", note: "Database management systems & ACID"),
+        SkillItem(name: "OOPs", note: "Object-oriented design patterns"),
+        SkillItem(name: "Python", note: "Core systems & scripting"),
       ],
     ),
   ];

@@ -65,7 +65,7 @@ class _WitcherWaxSealState extends State<WitcherWaxSeal>
         WitcherAudio.hover();
       },
       onExit: (_) => setState(() => _isHovered = false),
-      child: GestureDetector(
+      child: InkWell(
         onTap: widget.onTap != null ? _handleTap : null,
         child: ScaleTransition(
           scale: _pressController,

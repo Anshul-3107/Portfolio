@@ -1,9 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../../core/audio/witcher_audio.dart';
-import '../../core/theme/witcher_colors.dart';
-import '../../core/theme/witcher_typography.dart';
-import 'witcher_book_theme.dart';
+import 'witcher_book_frame.dart';
 
 class WitcherParchmentPage extends StatelessWidget {
   final Widget child;
@@ -12,8 +9,6 @@ class WitcherParchmentPage extends StatelessWidget {
   final String? chapterHeader;
   final String? folioNumber;
   final VoidCallback? onTurnPage;
-  final String? turnPageLabel;
-  final bool isTurnBackwards;
 
   const WitcherParchmentPage({
     super.key,
@@ -23,209 +18,177 @@ class WitcherParchmentPage extends StatelessWidget {
     this.chapterHeader,
     this.folioNumber,
     this.onTurnPage,
-    this.turnPageLabel,
-    this.isTurnBackwards = false,
   });
 
   @override
   Widget build(BuildContext context) {
     final isMobile = !isLeftPage && !isRightPage;
 
-    return Container(
-      decoration: WitcherBookTheme.parchmentDecoration(
-        isLeftPage: isLeftPage,
-        isRightPage: isRightPage,
-      ),
-      child: Stack(
-        children: [
-          // Main page contents with header & footer
-          Padding(
-            padding: EdgeInsets.only(
-              left: isLeftPage ? 26 : (isRightPage ? 44 : 12),
-              right: isRightPage ? 26 : (isLeftPage ? 44 : 12),
-              top: isMobile ? 8 : 12,
-              bottom: isMobile ? 8 : 12,
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                // Page Header with Chapter Title
-                if (chapterHeader != null) ...[
-                  Row(
-                    mainAxisAlignment: isLeftPage
-                        ? MainAxisAlignment.start
-                        : (isRightPage
-                              ? MainAxisAlignment.end
-                              : MainAxisAlignment.center),
-                    children: [
-                      Flexible(
-                        child: Text(
-                          chapterHeader!.toUpperCase(),
-                          style: WitcherTypography.parchmentFolio.copyWith(
-                            color: const Color(0xFF432F20),
-                            fontSize: 10,
-                            letterSpacing: 2.0,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 4),
-                  WitcherBookTheme.buildOrnamentalDivider(height: 12),
-                  const SizedBox(height: 6),
-                ],
-
-                // Scrollable Content Leaf
-                Expanded(
-                  child: Theme(
-                    data: Theme.of(context).copyWith(
-                      scrollbarTheme: ScrollbarThemeData(
-                        thumbColor: WidgetStateProperty.all(
-                          const Color(0xFF7A5812).withValues(alpha: 0.4),
-                        ),
-                        radius: const Radius.circular(2),
-                        thickness: WidgetStateProperty.all(4),
-                      ),
-                    ),
-                    child: child,
-                  ),
-                ),
-
-                // Page Footer (Folio & Navigation Page Curl Trigger)
-                const SizedBox(height: 6),
-                WitcherBookTheme.buildOrnamentalDivider(height: 12),
-                const SizedBox(height: 4),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    if (isLeftPage && onTurnPage != null)
-                      _buildPageTurnTrigger(
-                        label: turnPageLabel ?? '⮜ PREV CHAPTER',
-                        onTap: onTurnPage!,
-                        isBackwards: true,
-                      )
-                    else if (isLeftPage && folioNumber != null)
-                      Flexible(
-                        child: Text(
-                          folioNumber!.toUpperCase(),
-                          style: WitcherTypography.parchmentFolio.copyWith(
-                            color: const Color(0xFF432F20),
-                          ),
-                        ),
-                      )
-                    else
-                      const SizedBox.shrink(),
-
-                    if (folioNumber != null &&
-                        (!isLeftPage || onTurnPage != null))
-                      Flexible(
-                        child: Text(
-                          folioNumber!.toUpperCase(),
-                          style: WitcherTypography.parchmentFolio.copyWith(
-                            color: const Color(0xFF432F20),
-                          ),
-                        ),
-                      ),
-
-                    if (isRightPage && onTurnPage != null)
-                      _buildPageTurnTrigger(
-                        label: turnPageLabel ?? 'NEXT CHAPTER ⮞',
-                        onTap: onTurnPage!,
-                        isBackwards: false,
-                      )
-                    else if (!isLeftPage && !isRightPage && onTurnPage != null)
-                      _buildPageTurnTrigger(
-                        label:
-                            turnPageLabel ??
-                            (isTurnBackwards ? '⮜ PREV' : 'NEXT ⮞'),
-                        onTap: onTurnPage!,
-                        isBackwards: isTurnBackwards,
-                      )
-                    else
-                      const SizedBox.shrink(),
-                  ],
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildPageTurnTrigger({
-    required String label,
-    required VoidCallback onTap,
-    required bool isBackwards,
-  }) {
-    return _PageTurnButton(
-      label: label,
-      onTap: onTap,
-      isBackwards: isBackwards,
-    );
-  }
-}
-
-class _PageTurnButton extends StatefulWidget {
-  final String label;
-  final VoidCallback onTap;
-  final bool isBackwards;
-
-  const _PageTurnButton({
-    required this.label,
-    required this.onTap,
-    required this.isBackwards,
-  });
-
-  @override
-  State<_PageTurnButton> createState() => _PageTurnButtonState();
-}
-
-class _PageTurnButtonState extends State<_PageTurnButton> {
-  bool _isHovered = false;
-
-  @override
-  Widget build(BuildContext context) {
-    return MouseRegion(
-      cursor: SystemMouseCursors.click,
-      onEnter: (_) {
-        setState(() => _isHovered = true);
-        WitcherAudio.hover();
-      },
-      onExit: (_) => setState(() => _isHovered = false),
-      child: GestureDetector(
-        onTap: () {
-          WitcherAudio.pageFlip();
-          widget.onTap();
-        },
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 160),
-          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-          decoration: BoxDecoration(
-            color: _isHovered
-                ? const Color(0xFF7A5812).withValues(alpha: 0.18)
-                : Colors.transparent,
-            borderRadius: BorderRadius.circular(2),
-            border: Border.all(
-              color: _isHovered ? const Color(0xFF7A5812) : Colors.transparent,
-              width: 1,
-            ),
-          ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(
-                widget.label,
-                style: WitcherTypography.parchmentFolio.copyWith(
-                  color: _isHovered
-                      ? const Color(0xFF6B1914)
-                      : WitcherColors.inkPrimary,
-                  fontWeight: FontWeight.w700,
-                  fontSize: 10.5,
+    return LayoutBuilder(
+      builder: (context, box) {
+        final outer = box.maxWidth * (isMobile ? .075 : .176);
+        final inner = box.maxWidth * .055;
+        final vertical = box.maxHeight * .083;
+        return Stack(
+          fit: StackFit.expand,
+          children: [
+            // Sample opposite halves of the same spread so the sewing meets exactly.
+            ClipRect(
+              child: FractionallySizedBox(
+                widthFactor: isMobile ? 2.25 : 2,
+                alignment: isMobile
+                    ? const Alignment(.8, 0)
+                    : isLeftPage
+                    ? Alignment.centerLeft
+                    : Alignment.centerRight,
+                child: Image.asset(
+                  'assets/book/diary.png',
+                  excludeFromSemantics: true,
+                  fit: BoxFit.fill,
                 ),
               ),
-            ],
+            ),
+            Padding(
+              padding: EdgeInsets.fromLTRB(
+                isLeftPage ? outer : inner,
+                vertical,
+                isLeftPage ? inner : outer,
+                vertical,
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  if (chapterHeader != null) ...[
+                    Transform.rotate(
+                      angle: isLeftPage ? -.018 : .012,
+                      child: Row(
+                        children: [
+                          if (isLeftPage) SizedBox(width: box.maxWidth * .086),
+                          Expanded(
+                            child: FittedBox(
+                              fit: BoxFit.scaleDown,
+                              alignment: Alignment.centerLeft,
+                              child: Text(
+                                chapterHeader!,
+                                style: const TextStyle(
+                                  fontFamily: 'Caveat',
+                                  color: Color(0xff522c19),
+                                  fontSize: 26,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                            ),
+                          ),
+                          if (isLeftPage)
+                            const Text(
+                              'Vellore',
+                              style: TextStyle(
+                                fontFamily: 'Caveat',
+                                fontSize: 20,
+                                color: Color(0xff814c30),
+                              ),
+                            ),
+                        ],
+                      ),
+                    ),
+                    const Divider(height: 10, color: Color(0x755e331a)),
+                  ],
+                  // Scrollable Content Leaf
+                  Expanded(
+                    child: Theme(
+                      data: Theme.of(context).copyWith(
+                        scrollbarTheme: ScrollbarThemeData(
+                          thumbColor: WidgetStateProperty.all(
+                            const Color(0xFF7A5812).withValues(alpha: 0.4),
+                          ),
+                          radius: const Radius.circular(2),
+                          thickness: WidgetStateProperty.all(4),
+                        ),
+                      ),
+                      child: child,
+                    ),
+                  ),
+
+                  const Divider(height: 8, color: Color(0x66542e19)),
+                  _footer(context, isMobile),
+                ],
+              ),
+            ),
+          ],
+        );
+      },
+    );
+  }
+
+  Widget _footer(BuildContext context, bool mobile) {
+    final frame = context.findAncestorWidgetOfExactType<WitcherBookFrame>();
+    final last = frame?.selectedIndex == 4;
+    final previous = mobile && frame != null && frame.selectedIndex > 0;
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      children: [
+        if (previous)
+          Flexible(
+            child: _Turn(
+              'Previous',
+              true,
+              () => frame.onTabSelected(frame.selectedIndex - 1),
+            ),
           ),
+        if (isLeftPage && onTurnPage != null)
+          Flexible(child: _Turn('Previous page', true, onTurnPage!)),
+        if (!mobile)
+          Text(
+            folioNumber ?? '',
+            style: const TextStyle(
+              fontFamily: 'Caveat',
+              fontSize: 18,
+              color: Color(0xff432f20),
+            ),
+          ),
+        if (frame != null && !isRightPage) frame.indexMenu(),
+        if (!isLeftPage && onTurnPage != null)
+          Flexible(
+            child: _Turn(last ? 'First page' : 'Next page', false, onTurnPage!),
+          ),
+      ],
+    );
+  }
+}
+
+class _Turn extends StatelessWidget {
+  final String label;
+  final bool back;
+  final VoidCallback tap;
+  const _Turn(this.label, this.back, this.tap);
+  @override
+  Widget build(BuildContext context) {
+    final arrow = Icon(back ? Icons.west : Icons.east, size: 24);
+    return TextButton(
+      onPressed: tap,
+      style: TextButton.styleFrom(
+        foregroundColor: const Color(0xff682619),
+        padding: const EdgeInsets.symmetric(horizontal: 4),
+        minimumSize: const Size(44, 44),
+      ),
+      child: FittedBox(
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (back) arrow,
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 6),
+              child: Text(
+                label,
+                style: const TextStyle(
+                  fontFamily: 'Caveat',
+                  fontSize: 24,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ),
+            if (!back) arrow,
+          ],
         ),
       ),
     );

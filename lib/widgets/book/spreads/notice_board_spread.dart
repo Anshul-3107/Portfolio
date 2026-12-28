@@ -1,3 +1,5 @@
+import '../engraving.dart';
+
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -29,7 +31,6 @@ class _NoticeBoardSpreadState extends State<NoticeBoardSpread> {
   final TextEditingController _nameController = TextEditingController();
   final TextEditingController _emailController = TextEditingController();
   final TextEditingController _messageController = TextEditingController();
-  bool _isSent = false;
 
   @override
   void dispose() {
@@ -46,22 +47,41 @@ class _NoticeBoardSpreadState extends State<NoticeBoardSpread> {
     }
   }
 
-  void _sendDispatch() {
+  int draft = 0;
+  Future<void> _sendDispatch() async {
     final name = _nameController.text.trim();
     final message = _messageController.text.trim();
-    if (message.isEmpty) return;
+    final email = _emailController.text.trim();
+    if (message.isEmpty) {
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text('Enter a message first.')));
+      return;
+    }
 
     WitcherAudio.seal();
+    setState(() => draft++);
+    final subject = Uri.encodeComponent(
+      'Dispatch from $name via Witcher Portfolio',
+    );
+    final body = Uri.encodeComponent(
+      [message, if (email.isNotEmpty) 'Reply to $email'].join('\n\n'),
+    );
     final mailto = Uri(
       scheme: 'mailto',
       path: ResumeData.email,
-      queryParameters: {
-        'subject': 'Dispatch from $name via Witcher Portfolio',
-        'body': message,
-      },
+      query: 'subject=$subject&body=$body',
     );
-    _launchUrl(mailto.toString());
-    setState(() => _isSent = true);
+    try {
+      if (await launchUrl(mailto)) return;
+    } catch (_) {
+      // Offer a copyable address when the device has no mail handler.
+    }
+    if (mounted) {
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: SelectableText(ResumeData.email)));
+    }
   }
 
   @override
@@ -74,11 +94,9 @@ class _NoticeBoardSpreadState extends State<NoticeBoardSpread> {
           Expanded(
             child: WitcherParchmentPage(
               isLeftPage: true,
-              chapterHeader: "CHAPTER IV • THE NOTICE BOARD",
-              folioNumber: "FOLIO VII • ROYAL BOUNTY PROCLAMATION",
+              chapterHeader: "A letter to the reader",
+              folioNumber: "Page 7",
               onTurnPage: widget.onTurnPrevious,
-              turnPageLabel: "⮜ SIGNS",
-              isTurnBackwards: true,
               child: SingleChildScrollView(
                 physics: const BouncingScrollPhysics(),
                 padding: const EdgeInsets.symmetric(
@@ -94,10 +112,9 @@ class _NoticeBoardSpreadState extends State<NoticeBoardSpread> {
           Expanded(
             child: WitcherParchmentPage(
               isRightPage: true,
-              chapterHeader: "CHAPTER IV • DISPATCH COMMS",
-              folioNumber: "FOLIO VIII • GUILD RAVEN MESSENGERS",
+              chapterHeader: "Write to me",
+              folioNumber: "Page 8",
               onTurnPage: widget.onTurnNext,
-              turnPageLabel: "GLOSSARY ⮞",
               child: SingleChildScrollView(
                 physics: const BouncingScrollPhysics(),
                 padding: const EdgeInsets.symmetric(
@@ -113,20 +130,19 @@ class _NoticeBoardSpreadState extends State<NoticeBoardSpread> {
     } else {
       // Mobile Single Page Spread
       return WitcherParchmentPage(
-        chapterHeader: "CHAPTER IV • NOTICE BOARD & DISPATCH",
-        folioNumber: "FOLIO VII • NOTICE BOARD",
+        chapterHeader: "Write to me",
+        folioNumber: "Page 7",
         onTurnPage: widget.onTurnNext,
-        turnPageLabel: "GLOSSARY ⮞",
         child: SingleChildScrollView(
           physics: const BouncingScrollPhysics(),
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
           child: Column(
             children: [
-              _buildBountyNoticeLetterLeaf(context),
+              _buildDispatchLeaf(context),
               const SizedBox(height: 18),
               WitcherBookTheme.buildOrnamentalDivider(symbol: '📜', height: 20),
               const SizedBox(height: 18),
-              _buildDispatchLeaf(context),
+              _buildBountyNoticeLetterLeaf(context),
             ],
           ),
         ),
@@ -139,9 +155,18 @@ class _NoticeBoardSpreadState extends State<NoticeBoardSpread> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
+        const Engraving(4, size: 176),
         WitcherBookTheme.buildDropCap("H", "ear Ye, Lords & Guildmasters!"),
         const SizedBox(height: 12),
 
+        Text(
+          'Anshul Arohi',
+          style: WitcherTypography.parchmentBody.copyWith(
+            fontFamily: 'Merienda',
+            fontSize: 22,
+          ),
+        ),
+        const SizedBox(height: 12),
         // The Folded Letter Container (3 horizontal folded panels with wax seal at bottom)
         Container(
           decoration: WitcherBookTheme.cardInsetDecoration(),
@@ -177,7 +202,7 @@ class _NoticeBoardSpreadState extends State<NoticeBoardSpread> {
 
                     // Fold 1: The Call to Arms
                     Text(
-                      "CONTRACT: SEEKING AI/ML SPECIALIST & SYSTEMS ARCHITECT",
+                      "AI/ML & PYTHON DEVELOPMENT",
                       style: WitcherTypography.parchmentHeading.copyWith(
                         fontSize: 14.5,
                         color: WitcherColors.inkPrimary,
@@ -185,10 +210,10 @@ class _NoticeBoardSpreadState extends State<NoticeBoardSpread> {
                     ),
                     const SizedBox(height: 6),
                     Text(
-                      "The Guild seeks Anshul of AI for operational missions involving Machine Learning architectures, "
+                      "Contact me about machine learning projects, "
                       "fraud anomaly detection, resilient REST backends, and high-performance client applications.",
                       style: WitcherTypography.parchmentBody.copyWith(
-                        fontSize: 12,
+                        fontSize: 14,
                         height: 1.55,
                       ),
                     ),
@@ -214,7 +239,7 @@ class _NoticeBoardSpreadState extends State<NoticeBoardSpread> {
                       "• Battle-tested: FraudLens (PR-AUC 0.8589), Leaf Compass (CNN 38 classes)\n"
                       "• Disciplines: Python, Django REST, FastAPI, Docker, Flutter, PostgreSQL",
                       style: WitcherTypography.parchmentBody.copyWith(
-                        fontSize: 11.5,
+                        fontSize: 14,
                         height: 1.5,
                       ),
                     ),
@@ -238,7 +263,7 @@ class _NoticeBoardSpreadState extends State<NoticeBoardSpread> {
                       "Competitive honorarium, engineering autonomy, and high-impact production leadership. "
                       "Inquiries may be dispatched via Raven or Direct Courier.",
                       style: WitcherTypography.parchmentBody.copyWith(
-                        fontSize: 12,
+                        fontSize: 14,
                       ),
                     ),
                     const SizedBox(height: 24),
@@ -271,9 +296,10 @@ class _NoticeBoardSpreadState extends State<NoticeBoardSpread> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
+        if (!widget.isDesktop) const Engraving(4, size: 85),
         // Comms Section Header
         Text(
-          "RAVEN & GUILD MESSENGERS",
+          "CONTACT ANSHUL",
           style: WitcherTypography.parchmentFolio.copyWith(
             color: WitcherColors.inkGold,
             fontWeight: FontWeight.w800,
@@ -281,6 +307,11 @@ class _NoticeBoardSpreadState extends State<NoticeBoardSpread> {
         ),
         const SizedBox(height: 8),
 
+        SelectableText(
+          ResumeData.email,
+          style: WitcherTypography.parchmentBody,
+        ),
+        const SizedBox(height: 12),
         // Quick Raven Buttons (Gmail & WhatsApp)
         Row(
           children: [
@@ -316,41 +347,57 @@ class _NoticeBoardSpreadState extends State<NoticeBoardSpread> {
           ),
         ),
         const SizedBox(height: 8),
-        Container(
-          padding: const EdgeInsets.all(12),
-          decoration: WitcherBookTheme.cardInsetDecoration(),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              _buildManuscriptTextField(
-                controller: _nameController,
-                label: "Guildmaster / Your Name",
-                icon: Icons.person_rounded,
-              ),
-              const SizedBox(height: 8),
-              _buildManuscriptTextField(
-                controller: _emailController,
-                label: "Return Raven / Email Address",
-                icon: Icons.alternate_email_rounded,
-              ),
-              const SizedBox(height: 8),
-              _buildManuscriptTextField(
-                controller: _messageController,
-                label: "Inscribe your contract dispatch or message...",
-                icon: Icons.edit_note_rounded,
-                maxLines: 3,
-              ),
-              const SizedBox(height: 12),
-              Center(
-                child: WitcherWaxSeal(
-                  size: 46,
-                  icon: Icons.send_rounded,
-                  label: _isSent ? "DISPATCH SENT!" : "SEND DISPATCH",
-                  tooltip: "Deliver message via electronic raven",
-                  onTap: _sendDispatch,
+        TweenAnimationBuilder<double>(
+          tween: Tween(begin: 0, end: draft.toDouble()),
+          duration: MediaQuery.disableAnimationsOf(context)
+              ? Duration.zero
+              : const Duration(milliseconds: 700),
+          builder: (context, t, child) {
+            final fold = 1 - (2 * (t % 1) - 1).abs();
+            return Transform(
+              alignment: Alignment.bottomCenter,
+              transform: Matrix4.identity()
+                ..setEntry(3, 2, .001)
+                ..rotateX(-fold * 1.04),
+              child: child,
+            );
+          },
+          child: Container(
+            padding: const EdgeInsets.all(12),
+            decoration: WitcherBookTheme.cardInsetDecoration(),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                _buildManuscriptTextField(
+                  controller: _nameController,
+                  label: "Guildmaster / Your Name",
+                  icon: Icons.person_rounded,
                 ),
-              ),
-            ],
+                const SizedBox(height: 8),
+                _buildManuscriptTextField(
+                  controller: _emailController,
+                  label: "Return Raven / Email Address",
+                  icon: Icons.alternate_email_rounded,
+                ),
+                const SizedBox(height: 8),
+                _buildManuscriptTextField(
+                  controller: _messageController,
+                  label: "Inscribe your contract dispatch or message...",
+                  icon: Icons.edit_note_rounded,
+                  maxLines: 3,
+                ),
+                const SizedBox(height: 12),
+                Center(
+                  child: WitcherWaxSeal(
+                    size: 46,
+                    icon: Icons.send_rounded,
+                    label: "OPEN EMAIL DRAFT",
+                    tooltip: "Review and send in your mail app",
+                    onTap: _sendDispatch,
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
         const SizedBox(height: 18),
@@ -364,7 +411,7 @@ class _NoticeBoardSpreadState extends State<NoticeBoardSpread> {
               WitcherWaxSeal(
                 size: 48,
                 icon: Icons.download_rounded,
-                tooltip: "Download Dossier",
+                tooltip: "Download resume",
                 onTap: () {
                   WitcherAudio.downloadResume();
                 },
@@ -375,7 +422,7 @@ class _NoticeBoardSpreadState extends State<NoticeBoardSpread> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      "CLAIM WITCHER DOSSIER",
+                      "DOWNLOAD RESUME",
                       style: WitcherTypography.parchmentHeading.copyWith(
                         fontSize: 13.5,
                         color: WitcherColors.inkCrimson,
@@ -383,7 +430,7 @@ class _NoticeBoardSpreadState extends State<NoticeBoardSpread> {
                     ),
                     const SizedBox(height: 2),
                     Text(
-                      "One click retrieves Anshul's verified Curriculum Vitae & AWS ML Engineer Associate credentials.",
+                      "Resume in PDF format. Find the AWS certificate under Glossary.",
                       style: WitcherTypography.parchmentBody.copyWith(
                         fontSize: 11,
                         color: WitcherColors.inkMuted,
@@ -425,7 +472,7 @@ class _NoticeBoardSpreadState extends State<NoticeBoardSpread> {
   }) {
     return MouseRegion(
       cursor: SystemMouseCursors.click,
-      child: GestureDetector(
+      child: InkWell(
         onTap: () {
           WitcherAudio.click();
           onTap();
@@ -478,24 +525,24 @@ class _NoticeBoardSpreadState extends State<NoticeBoardSpread> {
       controller: controller,
       maxLines: maxLines,
       style: WitcherTypography.parchmentBody.copyWith(
-        fontSize: 13,
+        fontSize: 16,
         color: WitcherColors.inkPrimary,
       ),
       decoration: InputDecoration(
         prefixIcon: Icon(icon, size: 16, color: WitcherColors.inkMuted),
         hintText: label,
         hintStyle: WitcherTypography.parchmentBody.copyWith(
-          fontSize: 13,
+          fontSize: 16,
           color: WitcherColors.inkMuted,
         ),
-        filled: true,
+        filled: false,
         fillColor: WitcherBookTheme.fieldFill,
         contentPadding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-        enabledBorder: OutlineInputBorder(
+        enabledBorder: UnderlineInputBorder(
           borderRadius: BorderRadius.circular(2),
           borderSide: const BorderSide(color: Color(0xFFA6936C), width: 0.8),
         ),
-        focusedBorder: OutlineInputBorder(
+        focusedBorder: UnderlineInputBorder(
           borderRadius: BorderRadius.circular(2),
           borderSide: const BorderSide(
             color: WitcherColors.inkCrimson,

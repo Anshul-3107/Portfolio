@@ -6,9 +6,4 @@ class ChatMessageSerializer(serializers.Serializer):
 
 class ChatRequestSerializer(serializers.Serializer):
     message = serializers.CharField(required=True, max_length=1500)
-    history = ChatMessageSerializer(many=True, required=False, default=[])
-
-class ChatResponseSerializer(serializers.Serializer):
-    reply = serializers.CharField()
-    sender = serializers.CharField(default='dandelion')
-    status = serializers.CharField(default='success')
+    history = ChatMessageSerializer(many=True, required=False, default=list, max_length=6)

@@ -1,13 +1,15 @@
+import '../engraving.dart';
+
 import 'package:flutter/material.dart';
 
-import '../../../core/audio/witcher_audio.dart';
+import 'package:url_launcher/url_launcher.dart';
+
 import '../../../core/constants/resume_data.dart';
 import '../../../core/theme/witcher_colors.dart';
 import '../../../core/theme/witcher_typography.dart';
 import '../../tier_badge.dart';
 import '../witcher_book_theme.dart';
 import '../witcher_parchment_page.dart';
-import '../witcher_wax_seal.dart';
 
 class GlossarySpread extends StatelessWidget {
   final bool isDesktop;
@@ -31,11 +33,9 @@ class GlossarySpread extends StatelessWidget {
           Expanded(
             child: WitcherParchmentPage(
               isLeftPage: true,
-              chapterHeader: "CHAPTER V • ACADEMIC BASTIONS",
-              folioNumber: "FOLIO IX • LINEAGES OF LEARNING",
+              chapterHeader: "My years of study",
+              folioNumber: "Page 9",
               onTurnPage: onTurnPrevious,
-              turnPageLabel: "⮜ NOTICES",
-              isTurnBackwards: true,
               child: SingleChildScrollView(
                 physics: const BouncingScrollPhysics(),
                 padding: const EdgeInsets.symmetric(
@@ -51,10 +51,9 @@ class GlossarySpread extends StatelessWidget {
           Expanded(
             child: WitcherParchmentPage(
               isRightPage: true,
-              chapterHeader: "CHAPTER V • ACCREDITATIONS & HONORS",
-              folioNumber: "FOLIO X • SEALS OF RECOGNITION",
+              chapterHeader: "Honours & certificates",
+              folioNumber: "Page 10",
               onTurnPage: onTurnToBeginning,
-              turnPageLabel: "CHAPTER I ⮞",
               child: SingleChildScrollView(
                 physics: const BouncingScrollPhysics(),
                 padding: const EdgeInsets.symmetric(
@@ -70,10 +69,9 @@ class GlossarySpread extends StatelessWidget {
     } else {
       // Mobile Single Page Spread
       return WitcherParchmentPage(
-        chapterHeader: "CHAPTER V • GLOSSARY & CHRONICLES",
-        folioNumber: "FOLIO IX • CHRONICLES",
+        chapterHeader: "My years of study",
+        folioNumber: "Page 9",
         onTurnPage: onTurnToBeginning,
-        turnPageLabel: "CHAPTER I ⮞",
         child: SingleChildScrollView(
           physics: const BouncingScrollPhysics(),
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
@@ -109,6 +107,7 @@ class GlossarySpread extends StatelessWidget {
         ),
         const SizedBox(height: 14),
 
+        const Engraving(5, size: 185),
         // VIT Vellore Bastion
         ...ResumeData.education.map((edu) {
           final isVit = edu.institution.contains("Vellore");
@@ -116,7 +115,11 @@ class GlossarySpread extends StatelessWidget {
           return Container(
             margin: const EdgeInsets.only(bottom: 12),
             padding: const EdgeInsets.all(12),
-            decoration: WitcherBookTheme.cardInsetDecoration(),
+            decoration: const BoxDecoration(
+              border: Border(
+                left: BorderSide(color: WitcherColors.inkGold, width: 2),
+              ),
+            ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -156,7 +159,7 @@ class GlossarySpread extends StatelessWidget {
                 Text(
                   edu.details,
                   style: WitcherTypography.parchmentBody.copyWith(
-                    fontSize: 11.5,
+                    fontSize: 14,
                     height: 1.5,
                   ),
                 ),
@@ -195,6 +198,42 @@ class GlossarySpread extends StatelessWidget {
         ),
         const SizedBox(height: 8),
 
+        const Icon(
+          Icons.workspace_premium,
+          size: 54,
+          color: WitcherColors.inkGold,
+        ),
+        Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 345),
+            child: Container(
+              margin: const EdgeInsets.symmetric(vertical: 12),
+              padding: const EdgeInsets.all(5),
+              decoration: BoxDecoration(
+                color: const Color(0xff462419),
+                border: Border.all(color: WitcherColors.inkGold, width: 3),
+                boxShadow: const [
+                  BoxShadow(
+                    color: Colors.black26,
+                    offset: Offset(0, 4),
+                    blurRadius: 7,
+                  ),
+                ],
+              ),
+              child: InkWell(
+                onTap: () => launchUrl(
+                  Uri.base.resolve(
+                    'AWS_Certified_Machine_Learning_Engineer_Associate.pdf',
+                  ),
+                ),
+                child: Image.asset(
+                  'assets/book/credential.png',
+                  semanticLabel: 'View original AWS certificate PDF',
+                ),
+              ),
+            ),
+          ),
+        ),
         // AWS Certified ML Engineer Card
         ...ResumeData.certifications.map((cert) {
           return Container(
@@ -223,7 +262,7 @@ class GlossarySpread extends StatelessWidget {
                 Text(
                   cert.issuer,
                   style: WitcherTypography.parchmentSubheading.copyWith(
-                    fontSize: 11.5,
+                    fontSize: 14,
                     color: WitcherColors.inkGold,
                   ),
                 ),
@@ -231,22 +270,24 @@ class GlossarySpread extends StatelessWidget {
                 Text(
                   cert.description,
                   style: WitcherTypography.parchmentBody.copyWith(
-                    fontSize: 11.5,
+                    fontSize: 14,
                     height: 1.5,
                   ),
                 ),
                 const SizedBox(height: 10),
                 Row(
                   children: [
-                    WitcherWaxSeal(
-                      size: 40,
-                      icon: Icons.verified_rounded,
-                      tooltip: "Download Verified AWS Certificate",
-                      onTap: () {
-                        WitcherAudio.downloadResume();
-                      },
-                    ),
-                    const SizedBox(width: 10),
+                    if (cert.credentialId != null)
+                      IconButton(
+                        tooltip: 'Open AWS certificate',
+                        color: WitcherColors.inkCrimson,
+                        icon: const Icon(Icons.verified_rounded),
+                        onPressed: () => launchUrl(
+                          Uri.base.resolve(
+                            'AWS_Certified_Machine_Learning_Engineer_Associate.pdf',
+                          ),
+                        ),
+                      ),
                     Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,

@@ -1,12 +1,12 @@
 {
-    "name": "anshul_portfolio",
-    "short_name": "anshul_portfolio",
+    "name": "Anshul of AI",
+    "short_name": "Anshul of AI",
     "start_url": ".",
     "display": "standalone",
-    "background_color": "#0175C2",
-    "theme_color": "#0175C2",
-    "description": "A new Flutter project.",
-    "orientation": "portrait-primary",
+    "background_color": "#0d0e11",
+    "theme_color": "#0d0e11",
+    "description": "Anshul Arohi • Machine learning and Python projects",
+    "orientation": "any",
     "prefer_related_applications": false,
     "icons": [
         {

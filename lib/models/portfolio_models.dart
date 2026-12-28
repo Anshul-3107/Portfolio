@@ -150,12 +150,10 @@ class SkillSignModel {
 
 class SkillItem {
   final String name;
-  final ArmorTier tier;
   final String? note;
 
   const SkillItem({
     required this.name,
-    required this.tier,
     this.note,
   });
 }

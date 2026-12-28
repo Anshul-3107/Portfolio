@@ -32,18 +32,25 @@ class _WitcherMedallionState extends State<WitcherMedallion>
       parent: _pulseController,
       curve: Curves.easeInOutSine,
     );
-    if (widget.glowing) {
-      _pulseController.repeat(reverse: true);
-    }
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _syncGlow();
   }
 
   @override
   void didUpdateWidget(covariant WitcherMedallion oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (widget.glowing && !_pulseController.isAnimating) {
-      _pulseController.repeat(reverse: true);
-    } else if (!widget.glowing && _pulseController.isAnimating) {
+    _syncGlow();
+  }
+
+  void _syncGlow() {
+    if (!widget.glowing || MediaQuery.disableAnimationsOf(context)) {
       _pulseController.stop();
+    } else if (!_pulseController.isAnimating) {
+      _pulseController.repeat(reverse: true);
     }
   }
 
@@ -76,7 +83,8 @@ class _WitcherMedallionState extends State<WitcherMedallion>
                   shape: BoxShape.circle,
                   boxShadow: [
                     BoxShadow(
-                      color: const Color(0xFFFF2211).withValues(alpha: 0.16 + glowFactor * 0.20),
+                      color: const Color(0xFFFF2211)
+                          .withValues(alpha: 0.16 + glowFactor * 0.20),
                       blurRadius: auraRadius,
                       spreadRadius: widget.size * 0.02,
                     ),
@@ -134,14 +142,16 @@ class _WitcherWolfPainter extends CustomPainter {
 
     // 3. Crisp metallic edge stroke (Dark bronze & antique gold)
     final strokePaint = Paint()
-      ..color = color // Rich antique gold
+      ..color =
+          color // Rich antique gold
       ..strokeWidth = w * 0.045
       ..style = PaintingStyle.stroke
       ..strokeCap = StrokeCap.round
       ..strokeJoin = StrokeJoin.round;
 
     final outerTrimStroke = Paint()
-      ..color = const Color(0xFF382310) // Dark walnut contour base
+      ..color =
+          const Color(0xFF382310) // Dark walnut contour base
       ..strokeWidth = w * 0.075
       ..style = PaintingStyle.stroke
       ..strokeCap = StrokeCap.round
@@ -235,7 +245,8 @@ class _WitcherWolfPainter extends CustomPainter {
     // Eye glow halo if pulsating
     if (glowIntensity > 0) {
       final glowPaint = Paint()
-        ..color = const Color(0xFFFF2211).withValues(alpha: 0.5 + glowIntensity * 0.4)
+        ..color = const Color(0xFFFF2211)
+            .withValues(alpha: 0.5 + glowIntensity * 0.4)
         ..maskFilter = MaskFilter.blur(BlurStyle.normal, w * 0.10);
       canvas.drawPath(leftEye, glowPaint);
       canvas.drawPath(rightEye, glowPaint);
@@ -274,7 +285,8 @@ class _WitcherWolfPainter extends CustomPainter {
     rightFang.close();
 
     final fangPaint = Paint()
-      ..color = const Color(0xFFE8DAC2) // Ivory fangs
+      ..color =
+          const Color(0xFFE8DAC2) // Ivory fangs
       ..style = PaintingStyle.fill;
     canvas.drawPath(leftFang, fangPaint);
     canvas.drawPath(rightFang, fangPaint);
